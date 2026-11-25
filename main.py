@@ -1,4 +1,4 @@
-
+import math
 from api import get_rates
 
 def ask_accurancy(question, rates):
@@ -19,13 +19,16 @@ def main():
         print("2. List of currencies")
         print("3. Exit")
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
         if choice == "1":
             while True:
                 text = input("Enter a summ: ")
                 try:
                     amount = float(text)
                 except ValueError:
+                    print("Please enter a number")
+                    continue
+                if not math.isfinite(amount):
                     print("Please enter a number")
                     continue
                 if amount <= 0:
