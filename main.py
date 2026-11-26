@@ -45,8 +45,15 @@ def main():
             print(f"\n{amount} {from_code} = {round(result, 2)} {to_code}")
 
         elif choice == "2":
-            for c, r in rates.items():
-                print(f"{c}: {r}")
+            print("№".ljust(6) + "Code".ljust(8) + "in usd USD")
+            print("-" * 28)
+
+            for num, (code, rate) in enumerate(rates.items(), start=1):
+                print(str(num).ljust(6) + code.ljust(8) + f"{rate:.4f}")
+
+            print("-" * 28)
+            print(f"Total count of currencies: {len(rates)}")
+
         elif choice == "3":
             break
         else:
