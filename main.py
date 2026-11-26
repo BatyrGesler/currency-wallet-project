@@ -1,5 +1,6 @@
 import math
 from api import get_rates
+from currencies import NAMES
 
 def ask_accurancy(question, rates):
     while True:
@@ -9,6 +10,10 @@ def ask_accurancy(question, rates):
             return code
         print("Error: there is not enough money")
 
+def convert(amount, from_code, to_code, rates):
+    in_usd = amount / rates[from_code]
+
+    return in_usd * rates[to_code]
 
 def main():
     rates = get_rates()
@@ -17,7 +22,8 @@ def main():
         print("\n==== Currency converter====")
         print("1. Converting")
         print("2. List of currencies")
-        print("3. Exit")
+        print("3. Quick converting")
+        print("4. Exit")
 
         choice = input("Enter your choice: ").strip()
         if choice == "1":
@@ -39,22 +45,50 @@ def main():
             from_code = ask_accurancy("From which currency do you want to convert? (Example: USD)", rates)
             to_code = ask_accurancy("To which currency do you want to convert? (Example: KZT)", rates)
 
-            in_usd = amount/rates[from_code]
-            result = in_usd * rates[to_code]
+            result = convert(amount, from_code, to_code, rates)
 
             print(f"\n{amount} {from_code} = {round(result, 2)} {to_code}")
 
         elif choice == "2":
-            print("№".ljust(6) + "Code".ljust(8) + "in usd USD")
-            print("-" * 28)
+            print("№".ljust(6) + "Код".ljust(8) + "Название".ljust(24) + "Курс к USD")
+            print("-" * 52)
 
             for num, (code, rate) in enumerate(rates.items(), start=1):
-                print(str(num).ljust(6) + code.ljust(8) + f"{rate:.4f}")
 
-            print("-" * 28)
-            print(f"Total count of currencies: {len(rates)}")
+                name = NAMES.get(code, "-")
+
+                print(str(num).ljust(6) + code.ljust(8) + name.ljust(34) + f"{rate:.4f}")
+
+            print("-" * 52)
+
+            print(f"Всего валют: {len(rates)}")
 
         elif choice == "3":
+            line = input("Enter: amount from to (example: 100 usd kzt): ").split()
+            if len(line) != 3:
+                print("Error: need exactly 3 values, example: 100 usd kzt")
+            else:
+                amount_quick, from_code, to_code = line
+
+                amount_quick = amount_quick.replace(",", ".")
+                from_code = from_code.upper()
+                to_code = to_code.upper()
+
+                try:
+                    amount = float(amount_quick)
+                except ValueError:
+                    print("Please enter a number")
+                else:
+                    if not math.isfinite(amount) or amount <= 0:
+                        print("Please enter a positive number")
+                    elif from_code not in rates or to_code not in rates:
+                        print("Error: unknown currency code")
+                    else:
+                        result = convert(amount, from_code, to_code, rates)
+                        print(f"\n{amount} {from_code} = {round(result, 2)} {to_code}")
+
+        elif choice == "4":
+            print("Bye!")
             break
         else:
             print("\nInvalid choice")
