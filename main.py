@@ -92,7 +92,9 @@ def main():
                 except ValueError:
                     print("Please enter a number")
                 else:
-                    if not math.isfinite(amount) or amount <= 0:
+                    if not math.isfinite(amount):
+                        print("Please enter a number")
+                    elif amount <= 0:
                         print("Please enter a positive number")
                     elif from_code not in rates or to_code not in rates:
                         print("Error: unknown currency code")
@@ -112,7 +114,7 @@ def main():
 
                     if query in code.lower() or query in name.lower():
                         print(code.ljust(8) + name.ljust(34) + f"{rate:.4f}")
-                        found += 1  # +1 к счётчику
+                        found += 1
 
                 if found == 0:
                     print("Nothing found")
