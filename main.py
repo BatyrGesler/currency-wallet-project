@@ -15,6 +15,10 @@ def convert(amount, from_code, to_code, rates):
 
     return in_usd * rates[to_code]
 
+
+def get_rate(item):
+    return item[1]
+
 def main():
     rates = get_rates()
 
@@ -23,7 +27,8 @@ def main():
         print("1. Converting")
         print("2. List of currencies")
         print("3. Quick converting")
-        print("4. Exit")
+        print("4. Search currencies")
+        print("5. Exit")
 
         choice = input("Enter your choice: ").strip()
         if choice == "1":
@@ -50,17 +55,25 @@ def main():
             print(f"\n{amount} {from_code} = {round(result, 2)} {to_code}")
 
         elif choice == "2":
-            print("№".ljust(6) + "Код".ljust(8) + "Название".ljust(24) + "Курс к USD")
-            print("-" * 52)
+            sort_choice = input("Sort by: \n1 - code\n2 - rate (low to high)\n3 - rate (high to low): ").strip()
 
-            for num, (code, rate) in enumerate(rates.items(), start=1):
+            items = list(rates.items())
 
+            if sort_choice == "2":
+                items = sorted(items, key=get_rate)
+            elif sort_choice == "3":
+                items = sorted(items, key=get_rate, reverse=True)
+            else:
+                items = sorted(items)
+
+            print("№".ljust(6) + "Код".ljust(8) + "Название".ljust(34) + "Курс к USD")
+            print("-" * 60)
+
+            for num, (code, rate) in enumerate(items, start=1):
                 name = NAMES.get(code, "-")
-
                 print(str(num).ljust(6) + code.ljust(8) + name.ljust(34) + f"{rate:.4f}")
 
-            print("-" * 52)
-
+            print("-" * 60)
             print(f"Всего валют: {len(rates)}")
 
         elif choice == "3":
@@ -86,8 +99,26 @@ def main():
                     else:
                         result = convert(amount, from_code, to_code, rates)
                         print(f"\n{amount} {from_code} = {round(result, 2)} {to_code}")
-
         elif choice == "4":
+            query = input("Search (code or part of name): ").strip().lower()
+
+            if query == "":
+                print("Error: enter something to search")
+            else:
+                found = 0
+
+                for code, rate in rates.items():
+                    name = NAMES.get(code, "")
+
+                    if query in code.lower() or query in name.lower():
+                        print(code.ljust(8) + name.ljust(34) + f"{rate:.4f}")
+                        found += 1  # +1 к счётчику
+
+                if found == 0:
+                    print("Nothing found")
+                else:
+                    print(f"Found: {found}")
+        elif choice == "5":
             print("Bye!")
             break
         else:

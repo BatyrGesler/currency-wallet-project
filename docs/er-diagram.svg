@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1200" height="720" fill="#ffffff"/>
+<text x="40" y="28" font-size="16" font-weight="bold" fill="#1a202c">ER-диаграмма: currency_app</text>
+<path d="M140,122 V190" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M140,306 V380" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M240,248 H300" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M300,108 V549" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M300,108 H360" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M300,321 H360" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M300,549 H360" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M560,108 H620" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M560,320 H620" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M560,530 H620" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M620,108 V530" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M620,336 H660" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M860,336 H910" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M910,108 V480" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M910,108 H960" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M910,277 H960" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M910,480 H960" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M1060,324 V420" fill="none" stroke="#475569" stroke-width="1.6"/>
+<path d="M560,590 H960" fill="none" stroke="#475569" stroke-width="1.6"/>
+<circle cx="300" cy="108" r="3" fill="#475569"/>
+<circle cx="300" cy="321" r="3" fill="#475569"/>
+<circle cx="300" cy="549" r="3" fill="#475569"/>
+<circle cx="620" cy="108" r="3" fill="#475569"/>
+<circle cx="620" cy="320" r="3" fill="#475569"/>
+<circle cx="620" cy="336" r="3" fill="#475569"/>
+<circle cx="620" cy="530" r="3" fill="#475569"/>
+<circle cx="910" cy="108" r="3" fill="#475569"/>
+<circle cx="910" cy="277" r="3" fill="#475569"/>
+<circle cx="910" cy="336" r="3" fill="#475569"/>
+<circle cx="910" cy="480" r="3" fill="#475569"/>
+<text x="146" y="136" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="146" y="184" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="146" y="322" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="146" y="374" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="246" y="242" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="346" y="102" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="346" y="315" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="346" y="543" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="566" y="102" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="566" y="314" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="566" y="524" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="642" y="330" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="866" y="330" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="938" y="102" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="938" y="271" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="938" y="474" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="1066" y="342" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="1066" y="414" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="566" y="584" font-size="13" font-weight="bold" fill="#c05621">1</text>
+<text x="938" y="584" font-size="13" font-weight="bold" fill="#c05621">N</text>
+<text x="566" y="338" font-size="10" fill="#475569">from, to</text>
+<text x="566" y="548" font-size="10" fill="#475569">target</text>
+<text x="1070" y="285" font-size="0"></text>
+<rect x="40" y="50" width="200" height="72" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M40,78 V56 Q40,50 46,50 H234 Q240,50 240,56 V78 Z" fill="#2f855a"/>
+<text x="140.0" y="69" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">roles</text>
+<text x="50" y="93" font-size="13" fill="#1a202c">id</text>
+<text x="230" y="93" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="50" y="115" font-size="13" fill="#1a202c">name</text>
+<rect x="40" y="190" width="200" height="116" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M40,218 V196 Q40,190 46,190 H234 Q240,190 240,196 V218 Z" fill="#2c5282"/>
+<text x="140.0" y="209" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">users</text>
+<text x="50" y="233" font-size="13" fill="#1a202c">id</text>
+<text x="230" y="233" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="50" y="255" font-size="13" fill="#1a202c">login</text>
+<text x="50" y="277" font-size="13" fill="#1a202c">password_hash</text>
+<text x="50" y="299" font-size="13" fill="#1a202c">role_id</text>
+<text x="230" y="299" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<rect x="40" y="380" width="200" height="138" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M40,408 V386 Q40,380 46,380 H234 Q240,380 240,386 V408 Z" fill="#2c5282"/>
+<text x="140.0" y="399" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">audit_log</text>
+<text x="50" y="423" font-size="13" fill="#1a202c">id</text>
+<text x="230" y="423" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="50" y="445" font-size="13" fill="#1a202c">user_id</text>
+<text x="230" y="445" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="50" y="467" font-size="13" fill="#1a202c">action</text>
+<text x="50" y="489" font-size="13" fill="#1a202c">table_name</text>
+<text x="50" y="511" font-size="13" fill="#1a202c">created_at</text>
+<rect x="360" y="50" width="200" height="116" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M360,78 V56 Q360,50 366,50 H554 Q560,50 560,56 V78 Z" fill="#2c5282"/>
+<text x="460.0" y="69" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">wallets</text>
+<text x="370" y="93" font-size="13" fill="#1a202c">id</text>
+<text x="550" y="93" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="370" y="115" font-size="13" fill="#1a202c">user_id</text>
+<text x="550" y="115" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="137" font-size="13" fill="#1a202c">currency_code</text>
+<text x="550" y="137" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="159" font-size="13" fill="#1a202c">balance</text>
+<rect x="360" y="230" width="200" height="182" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M360,258 V236 Q360,230 366,230 H554 Q560,230 560,236 V258 Z" fill="#2c5282"/>
+<text x="460.0" y="249" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">operations</text>
+<text x="370" y="273" font-size="13" fill="#1a202c">id</text>
+<text x="550" y="273" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="370" y="295" font-size="13" fill="#1a202c">user_id</text>
+<text x="550" y="295" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="317" font-size="13" fill="#1a202c">from_currency</text>
+<text x="550" y="317" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="339" font-size="13" fill="#1a202c">to_currency</text>
+<text x="550" y="339" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="361" font-size="13" fill="#1a202c">amount</text>
+<text x="370" y="383" font-size="13" fill="#1a202c">rate</text>
+<text x="370" y="405" font-size="13" fill="#1a202c">created_at</text>
+<rect x="360" y="480" width="200" height="138" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M360,508 V486 Q360,480 366,480 H554 Q560,480 560,486 V508 Z" fill="#2c5282"/>
+<text x="460.0" y="499" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">carts</text>
+<text x="370" y="523" font-size="13" fill="#1a202c">id</text>
+<text x="550" y="523" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="370" y="545" font-size="13" fill="#1a202c">user_id</text>
+<text x="550" y="545" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="567" font-size="13" fill="#1a202c">target_currency</text>
+<text x="550" y="567" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="370" y="589" font-size="13" fill="#1a202c">total</text>
+<text x="370" y="611" font-size="13" fill="#1a202c">created_at</text>
+<rect x="660" y="300" width="200" height="72" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M660,328 V306 Q660,300 666,300 H854 Q860,300 860,306 V328 Z" fill="#2f855a"/>
+<text x="760.0" y="319" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">currencies</text>
+<text x="670" y="343" font-size="13" fill="#1a202c">code</text>
+<text x="850" y="343" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="670" y="365" font-size="13" fill="#1a202c">name</text>
+<rect x="960" y="50" width="200" height="116" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M960,78 V56 Q960,50 966,50 H1154 Q1160,50 1160,56 V78 Z" fill="#2c5282"/>
+<text x="1060.0" y="69" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">rates</text>
+<text x="970" y="93" font-size="13" fill="#1a202c">id</text>
+<text x="1150" y="93" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="970" y="115" font-size="13" fill="#1a202c">currency_code</text>
+<text x="1150" y="115" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="970" y="137" font-size="13" fill="#1a202c">date</text>
+<text x="970" y="159" font-size="13" fill="#1a202c">rate</text>
+<rect x="960" y="230" width="200" height="94" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M960,258 V236 Q960,230 966,230 H1154 Q1160,230 1160,236 V258 Z" fill="#2f855a"/>
+<text x="1060.0" y="249" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">marketplaces</text>
+<text x="970" y="273" font-size="13" fill="#1a202c">id</text>
+<text x="1150" y="273" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="970" y="295" font-size="13" fill="#1a202c">name</text>
+<text x="970" y="317" font-size="13" fill="#1a202c">default_currency</text>
+<text x="1150" y="317" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<rect x="960" y="420" width="200" height="182" rx="6" fill="#f7fafc" stroke="#94a3b8"/>
+<path d="M960,448 V426 Q960,420 966,420 H1154 Q1160,420 1160,426 V448 Z" fill="#2c5282"/>
+<text x="1060.0" y="439" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">cart_items</text>
+<text x="970" y="463" font-size="13" fill="#1a202c">id</text>
+<text x="1150" y="463" font-size="11" font-weight="bold" fill="#b7791f" text-anchor="end">PK</text>
+<text x="970" y="485" font-size="13" fill="#1a202c">cart_id</text>
+<text x="1150" y="485" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="970" y="507" font-size="13" fill="#1a202c">marketplace_id</text>
+<text x="1150" y="507" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="970" y="529" font-size="13" fill="#1a202c">name</text>
+<text x="970" y="551" font-size="13" fill="#1a202c">amount</text>
+<text x="970" y="573" font-size="13" fill="#1a202c">currency_code</text>
+<text x="1150" y="573" font-size="11" font-weight="bold" fill="#2b6cb0" text-anchor="end">FK</text>
+<text x="970" y="595" font-size="13" fill="#1a202c">converted</text>
+<rect x="40" y="570" width="14" height="14" fill="#2f855a"/><text x="60" y="582" font-size="12" fill="#1a202c">справочники</text>
+<rect x="40" y="592" width="14" height="14" fill="#2c5282"/><text x="60" y="604" font-size="12" fill="#1a202c">рабочие таблицы</text>
+<text x="40" y="630" font-size="12" fill="#1a202c">1 - одна запись, N - много записей</text>
+<text x="40" y="650" font-size="12" fill="#1a202c">PK - первичный ключ, FK - внешний ключ</text>
+<text x="40" y="670" font-size="12" fill="#1a202c">Вертикальная линия - общая шина связей</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmOWY3YTk5ZC02MmFkLTQ0M2MtOWQ0Yy0wNzFiY2RlYTUyOTUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGZPHGUvhr/cx0QkCKC2Z7gAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozYjJjODFjZS01YmY0LTQzZmEtYTdlNy1mYWRjNmMxY2EwZTZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNovzOg3ol0+GyPENEhiKUs5QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggB+ycSfv3d9RB+pt109pUdtSCvdp4fgFRQJGWrizgnKikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaIxlpjFlmcpFDCa2h2WFDakAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAsGORvITbzCcUi+U+4tymng43e2HgCjdxdu8/u4/PK3ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTH1Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY5ZjdhOTlkLTYyYWQtNDQzYy05ZDRjLTA3MWJjZGVhNTI5NS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjBhYjVlNWM5LTA4NTYtNGYxYy1hYWRjLWQ3Y2FhMzE4YTU5YnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAH7JxJ+/d31EH6m3XT2lR21IK92nh+AVFAkZauLOCcqKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggmLXvEpGINqeodJqQ+6NPUoEDyC8LFJ/u9DVLCzBTZV2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggFtMw0rUoqEg7cikzbj0hTpkqpNBsvTgOBdEmkjOX8IZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOxB9Ir5rBLiurTk02Fb5H8qUQ9PZ8iLUaGGrTdvc1WBuJodp7DSK6kFRq5ES6+zV1kG8tvwOoopyuE0LZEN1NA=</c2pa:manifest></metadata></svg>
