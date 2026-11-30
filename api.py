@@ -7,5 +7,5 @@ def get_rates(base="USD"):
     responce.raise_for_status()
     data = responce.json()
     if data.get("result") != "success":
-        raise ValueError("Invalid API key")
+        raise ValueError("API returned an error")
     return data["rates"]
