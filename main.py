@@ -1,7 +1,7 @@
 import math
 from api import get_rates
 from currencies import NAMES
-from logic import convert, get_rate, convert_list, filter_rates
+from logic import convert, get_rate, convert_list, filter_rates, avg_rate, total
 
 def ask_accurancy(question, rates):
     while True:
@@ -9,7 +9,7 @@ def ask_accurancy(question, rates):
 
         if code in rates:
             return code
-        print("Error: there is not enough money")
+        print("Error: such currency not found, see the list in item 2")
 
 
 def main():
@@ -82,6 +82,7 @@ def main():
 
                 print("-" * 60)
                 print(f"Показано: {len(items)} из {len(rates)}")
+                print(f"Средний курс: {avg_rate(shown)}")
 
 
         elif choice == "3":
@@ -119,8 +120,10 @@ def main():
                     results = convert_list(amounts, from_code, to_code, rates)
                     print()
                     for amount, result in zip(amounts, results):
-
                         print(f"{amount} {from_code} = {result} {to_code}")
+
+                    if len(amounts) > 1:
+                        print(f"Итого: {round(total(amounts), 2)} {from_code} = {round(total(results), 2)} {to_code}")
         elif choice == "4":
             query = input("Search (code or part of name): ").strip().lower()
 
