@@ -1,5 +1,5 @@
 import math
-from api import get_rates
+from api import get_rates, get_rates_on_date
 from currencies import NAMES
 from logic import convert, get_rate, convert_list, filter_rates, avg_rate, total
 
