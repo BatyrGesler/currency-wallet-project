@@ -1,7 +1,10 @@
 import math
-from api import get_rates, get_rates_on_date
+from api import get_rates, get_rates_with_date
 from currencies import NAMES
 from logic import convert, get_rate, convert_list, filter_rates, avg_rate, total
+from db import DatabaseError, save_rates, get_currency_names
+import getpass
+from auth import register_user, authenticate
 
 def ask_accurancy(question, rates):
     while True:
@@ -12,9 +15,63 @@ def ask_accurancy(question, rates):
         print("Error: such currency not found, see the list in item 2")
 
 
-def main():
-    rates = get_rates()
+def auth_menu():
+    while True:
+        print("\n1. Log in")
+        print("2. Register")
+        print("3. Exit")
+        choice = input("Enter your choice: ").strip()
 
+        if choice == "1":
+            username = input("Username: ").strip().lower()
+            password = getpass.getpass("Password: ")
+            try:
+                user = authenticate(username, password)
+            except DatabaseError as error:
+                print(f"Database error: {error}")
+                continue
+            if user is None:
+                print("Wrong login or password")
+            else:
+                print(f"Welcome, {user['login']} ({user['role']})")
+                return user
+        elif choice == "2":
+            username = input("New username: ").strip().lower()
+            password = getpass.getpass("New password: ")
+            try:
+                created = register_user(username, password)
+            except ValueError as error:
+                print(error)
+                continue
+            except DatabaseError as error:
+                print(f"Database error: {error}")
+                continue
+            if created:
+                print("Registered. Now log in.")
+            else:
+                print("This login is already taken")
+
+        elif choice == "3":
+            return None
+
+        else:
+            print("Invalid choice")
+
+def main():
+    user = auth_menu()
+    if user is None:
+        print("Bye!")
+        return
+    rate_date, rates = get_rates_with_date()
+    try:
+        added = save_rates(rate_date, rates)
+        print(f"Rates saved to database: {added} new")
+    except DatabaseError as error:
+        print(f"Database unavailable, continuing without saving: {error}")
+    try:
+        names = get_currency_names()
+    except DatabaseError:
+        names = NAMES
     while True:
         print("\n==== Currency converter====")
         print("1. Converting")
@@ -76,7 +133,7 @@ def main():
                 print("№".ljust(6) + "Код".ljust(8) + "Название".ljust(34) + "Курс к USD")
                 print("-" * 60)
                 for num, (code, rate) in enumerate(items, start=1):
-                    name = NAMES.get(code, "-")
+                    name = names.get(code, "-")
 
                     print(str(num).ljust(6) + code.ljust(8) + name.ljust(34) + f"{rate:.4f}")
 
@@ -133,7 +190,7 @@ def main():
                 found = 0
 
                 for code, rate in rates.items():
-                    name = NAMES.get(code, "")
+                    name = names.get(code, "")
 
                     if query in code.lower() or query in name.lower():
                         print(code.ljust(8) + name.ljust(34) + f"{rate:.4f}")

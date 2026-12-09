@@ -9,6 +9,8 @@ class DatabaseError(Exception):
     pass
 
 
+
+
 def get_connection():
     try:
         with open(CONFIG_FILE, encoding="utf-8") as f:
@@ -62,3 +64,25 @@ def save_rates(rate_date, rates):
         conn.close()
 
 
+def get_history(code, days=7):
+    return fetch_all(
+        "SELECT date, rate FROM rates WHERE currency_code = %s ORDER BY date DESC LIMIT %s",
+        (code, days),
+    )
+
+
+def get_currency_names():
+    return dict(fetch_all("SELECT code, name FROM currencies"))
+
+
+def execute(query, params=None):
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute(query, params)
+                return cur.rowcount
+    except psycopg2.Error as error:
+        raise DatabaseError(f"Query failed: {error}")
+    finally:
+        conn.close()
