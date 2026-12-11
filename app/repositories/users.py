@@ -2,7 +2,6 @@ from app.db.connection import fetch_all, execute
 
 
 def find_user_by_login(login):
-    """Найти пользователя по логину с его ролью"""
     rows = fetch_all(
         "SELECT u.id, u.login, u.password_hash, r.name "
         "FROM users u JOIN roles r ON r.id = u.role_id WHERE u.login = %s",
@@ -21,9 +20,18 @@ def find_user_by_login(login):
 
 
 def create_user(login, password_hash):
-    """Создать нового пользователя с ролью client"""
     execute(
         "INSERT INTO users (login, password_hash, role_id) "
         "VALUES (%s, %s, (SELECT id FROM roles WHERE name = 'client'))",
         (login, password_hash),
+    )
+
+
+
+def get_audit_log(limit):
+    return fetch_all(
+        "SELECT a.created_at, u.login, a.action, a.table_name "
+        "FROM audit_log a LEFT JOIN users u ON u.id = a.user_id "
+        "ORDER BY a.created_at DESC LIMIT %s",
+        (limit,),
     )

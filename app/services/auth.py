@@ -1,17 +1,18 @@
-import hashlib  # алгоритмы хэширования, встроенный модуль
-import hmac  # безопасное сравнение хэшей
+import hashlib  # хэширование
+import hmac  # сравнение хэшей
 import secrets  # случайная соль
 
-from app.repositories.users import find_user_by_login, create_user
+from app.repositories.users import find_user_by_login, create_user, get_audit_log
+from app.services.permissions import cant, VIEW_AUDIT
 
-ITERATIONS = 100_000  # сколько раз повторяется хэширование: замедляет подбор пароля
-MIN_PASSWORD_LENGTH = 4  # минимальная длина пароля
+AUDIT_PAGE_SIZE = 20
+ITERATIONS = 100_000
+MIN_PASSWORD_LENGTH = 4
 
 
 def hash_password(password, salt=None):
-    # Возвращает строку "соль$хэш"; если соль не передана, создаёт новую
     if salt is None:
-        salt = secrets.token_hex(16)  # 32 случайных символа
+        salt = secrets.token_hex(16)
 
     digest = hashlib.pbkdf2_hmac(
         "sha256", password.encode("utf-8"), salt.encode("utf-8"), ITERATIONS
@@ -20,17 +21,14 @@ def hash_password(password, salt=None):
 
 
 def verify_password(password, stored_hash):
-    # Сверяет введённый пароль с сохранённой строкой "соль$хэш"
     if "$" not in stored_hash:
-        return False  # заглушка вместо хэша или повреждённая запись
+        return False
 
     salt = stored_hash.split("$", 1)[0]  # соль - всё до первого $
-    # compare_digest сравнивает без утечки по времени
     return hmac.compare_digest(hash_password(password, salt), stored_hash)
 
 
 def register_user(login, password):
-    # Создаёт пользователя с ролью client; возвращает False, если логин занят
     login = login.strip()
     if not login or len(password) < MIN_PASSWORD_LENGTH:
         raise ValueError(
@@ -45,13 +43,15 @@ def register_user(login, password):
 
 
 def authenticate(login, password):
-    # Возвращает {"id", "login", "role"} при верном пароле, иначе None
     user = find_user_by_login(login.strip())  # словарь из репозитория или None
     if user is None:
         return None
 
-    # Обращаемся к полям по имени: так понятнее и не зависит от порядка столбцов
     if not verify_password(password, user["password_hash"]):
         return None
 
     return {"id": user["id"], "login": user["login"], "role": user["role"]}
+
+def load_audit_log(user, limit=AUDIT_PAGE_SIZE):
+    cant(user, VIEW_AUDIT)
+    return get_audit_log(limit)

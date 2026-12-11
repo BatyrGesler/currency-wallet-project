@@ -1,9 +1,13 @@
 import math
 import getpass
 from app.services.conversion import convert, get_rate, convert_list, filter_rates, avg_rate, total
-from app.services.auth import register_user, authenticate
 from app.services.rates import load_current_rates, load_currency_names
-from app.exceptions import DatabaseError, RatesUnavailableError
+from app.services.auth import register_user, authenticate, load_audit_log
+from app.services.permissions import can, VIEW_AUDIT
+from app.exceptions import DatabaseError, RatesUnavailableError, PermissionDeniedError
+from app.repositories.operations import add_operation, get_all_operations, get_user_operations
+from app.repositories.rates import get_history
+from app.services.permissions import VIEW_STATS
 
 def ask_accurancy(question, rates):
     while True:
@@ -12,6 +16,59 @@ def ask_accurancy(question, rates):
         if code in rates:
             return code
         print("Error: such currency not found, see the list in item 2")
+
+def statistics_menu(rates):
+    code = ask_accurancy("Currency code", rates)
+    try:
+        rows = get_history(code, 30)  # (дата, курс), новые первыми
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    if len(rows) < 8:
+        print("Not enough data")
+        return
+
+    values = [rate for _, rate in rows]
+
+    print(f"\n{code} to USD, last 7 records:")
+    for day, rate in reversed(rows[:7]):
+        print(f"{day}  {rate:.4f}")
+
+    print(f"Average for 7 records: {total(values[:7]) / 7:.4f}")
+    print(f"Average for {len(values)} records: {total(values) / len(values):.4f}")
+
+    change = (values[0] - values[7]) / values[7] * 100
+    print(f"Change for a week: {change:+.2f}%")
+
+
+def my_operations_menu(user):
+    try:
+        rows = get_user_operations(user["id"])
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    if not rows:
+        print("No operations yet")
+    for from_code, to_code, amount, rate in rows:
+        print(f"{amount} {from_code} -> {to_code}, rate {rate}")
+
+def save_operation(user, from_code, to_code, amount, rates):
+    try:
+        add_operation(user["id"], from_code, to_code, amount, convert(1, from_code, to_code, rates))
+    except DatabaseError as error:
+        print(f"Operation not saved: {error}")
+
+def operations_menu():
+    try:
+        rows = get_all_operations()
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    if not rows:
+        print("No operations yet")
+    for login, from_code, to_code, amount, rate in rows:
+        print(f"{login}: {amount} {from_code} -> {to_code}, rate {rate}")
+
 
 
 def auth_menu():
@@ -57,18 +114,43 @@ def auth_menu():
             print("Invalid choice")
 
 
+def admin_menu(user):
+    while True:
+        print("\n==== Admin ====")
+        print("1. Audit log")
+        print("2. All operations")
+        print("0. Back")
+
+        choice = input("Enter your choice: ").strip()
+        if choice == "1":
+            audit_log_menu(user)
+        elif choice == "2":
+            operations_menu()
+        elif choice == "0":
+            break
+        else:
+            print("\nInvalid choice")
+
+
 def main_menu(user, rates, names):
     while True:
-        print("\n==== Currency converter====")
+        print(f"\n==== Currency converter ({user['role']}) ====")
         print("1. Converting")
         print("2. List of currencies")
         print("3. Quick converting")
         print("4. Search currencies")
-        print("5. Exit")
+        print("5. My operations")
 
-        choice = input("Enter your choice: ").strip()
+        if can(user, VIEW_STATS):
+            print("6. Statistics")
+
+        if can(user, VIEW_AUDIT):
+            print("Type 'admin' for admin menu")
+        print("0. Exit")
+
+        choice = input("Enter your choice: ").strip().lower()
         if choice == "1":
-            converting_menu(rates)
+            converting_menu(user, rates)
         elif choice == "2":
             list_currencies_menu(rates, names)
         elif choice == "3":
@@ -76,13 +158,23 @@ def main_menu(user, rates, names):
         elif choice == "4":
             search_currencies_menu(rates, names)
         elif choice == "5":
+            my_operations_menu(user)
+
+
+        elif choice == "6" and can(user, VIEW_STATS):
+            statistics_menu(rates)
+
+
+        elif choice == "admin" and can(user, VIEW_AUDIT):
+            admin_menu(user)
+        elif choice == "0":
             print("Bye!")
             break
         else:
             print("\nInvalid choice")
 
 
-def converting_menu(rates):
+def converting_menu(user, rates):
     while True:
         text = input("Enter a summ: ").strip().replace(",", ".")
         try:
@@ -103,10 +195,10 @@ def converting_menu(rates):
     result = convert(amount, from_code, to_code, rates)
 
     print(f"\n{amount} {from_code} = {round(result, 2)} {to_code}")
+    save_operation(user, from_code, to_code, amount, rates)
 
 
 def list_currencies_menu(rates, names):
-    """Меню списка валют"""
     sort_choice = input("Sort by: 1 - code, 2 - rate (low to high), 3 - rate (high to low): ").strip()
 
     threshold_text = input("Show only rates above (Enter to show all): ").strip().replace(",", ".")
@@ -214,6 +306,24 @@ def show_rates_info(snapshot):
     else:
         print(f"Rates saved to database: {snapshot.added} new")
 
+def audit_log_menu(user):
+    try:
+        rows = load_audit_log(user)
+    except PermissionDeniedError as error:
+        print(f"Access denied: {error}")
+        return
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+
+    if not rows:
+        print("Audit log is empty")
+        return
+
+    print("Time".ljust(22) + "User".ljust(16) + "Action".ljust(24) + "Table")
+    print("-" * 70)
+    for created_at, login, action, table_name in rows:
+        print(str(created_at)[:19].ljust(22) + (login or "-").ljust(16) + action.ljust(24) + table_name)
 
 def run():
     user = auth_menu()
@@ -229,3 +339,4 @@ def run():
 
     show_rates_info(snapshot)
     main_menu(user, snapshot.rates, load_currency_names())
+
