@@ -1,0 +1,9 @@
+{
+    "db": {
+        "host": "localhost",
+        "port": 5432,
+        "dbname": "currency_app",
+        "user": "app_user",
+        "password": "your_password_here"
+    }
+}

@@ -105,3 +105,17 @@
 - Написал export_csv: разворачивает историю в таблицу date, currency_code, rate. В data/history.csv 4650 строк и заголовок.
 - Я один раз запустил проверку до того, как создал файл history.py: он был не создан, Python не нашёл модуль.
 
+## 2026-12-11
+
+### Изменено
+- Реорганизация проекта под слоистую архитектуру: интерфейс (`app/cli`) → сервисы (`app/services`) → репозитории (`app/repositories`) → БД (`app/db`).
+- Меню вынесено из `main.py` в `app/cli/menu.py`, `main.py` стал точкой входа.
+- Курсы валют: сервис `app/services/rates.py` берёт курсы из API и сохраняет их в БД, а без интернета использует последние курсы из БД.
+- Клиент API (`app/clients/rates_client.py`) выбрасывает собственную ошибку `RatesApiError` вместо ошибок `requests`.
+- Репозитории валют и курсов объединены в `app/repositories/rates.py`.
+- Три скрипта объединены в `scripts/rates_tools.py` (команды `save`, `load`, `import`); `cron` обновлён.
+- Словарь названий валют перенесён в `app/currency_names.py`.
+
+### Удалено
+- Старые скрипты `save_rates.py`, `load_history.py`, `import_history.py`.
+- Неиспользуемые функции `user_exists` и `get_rates`.

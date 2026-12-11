@@ -1,0 +1,29 @@
+from app.db.connection import fetch_all, execute
+
+
+def find_user_by_login(login):
+    """Найти пользователя по логину с его ролью"""
+    rows = fetch_all(
+        "SELECT u.id, u.login, u.password_hash, r.name "
+        "FROM users u JOIN roles r ON r.id = u.role_id WHERE u.login = %s",
+        (login.strip(),),
+    )
+    if not rows:
+        return None
+    user_id, user_login, password_hash, role = rows[0]
+    return {
+        "id": user_id,
+        "login": user_login,
+        "password_hash": password_hash,
+        "role": role
+    }
+
+
+
+def create_user(login, password_hash):
+    """Создать нового пользователя с ролью client"""
+    execute(
+        "INSERT INTO users (login, password_hash, role_id) "
+        "VALUES (%s, %s, (SELECT id FROM roles WHERE name = 'client'))",
+        (login, password_hash),
+    )
