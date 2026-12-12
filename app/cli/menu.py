@@ -1,13 +1,13 @@
 import math
 import getpass
+from app.cli.special_menu import has_specials, specials_menu
 from app.services.conversion import convert, get_rate, convert_list, filter_rates, avg_rate, total
 from app.services.rates import load_current_rates, load_currency_names
-from app.services.auth import register_user, authenticate, load_audit_log
-from app.services.permissions import can, VIEW_AUDIT
-from app.exceptions import DatabaseError, RatesUnavailableError, PermissionDeniedError
-from app.repositories.operations import add_operation, get_all_operations, get_user_operations
-from app.repositories.rates import get_history
-from app.services.permissions import VIEW_STATS
+from app.services.auth import register_user, authenticate
+from app.services.permissions import can, USE_WALLETS
+from app.exceptions import DatabaseError, RatesUnavailableError
+from app.repositories.operations import add_operation, get_user_operations
+from app.repositories.wallets import deposit, get_balance, exchange
 
 def ask_accurancy(question, rates):
     while True:
@@ -17,28 +17,57 @@ def ask_accurancy(question, rates):
             return code
         print("Error: such currency not found, see the list in item 2")
 
-def statistics_menu(rates):
-    code = ask_accurancy("Currency code", rates)
+def ask_money():
+    # пcоложительное число до копеек
     try:
-        rows = get_history(code, 30)  # (дата, курс), новые первыми
-    except DatabaseError as error:
-        print(f"Database error: {error}")
-        return
-    if len(rows) < 8:
-        print("Not enough data")
-        return
+        amount = round(float(input("Amount: ").replace(",", ".")), 2)
+    except ValueError:
+        amount = 0
+    if math.isfinite(amount) and amount > 0:
+        return amount
+    print("Please enter a positive number")
+    return None
 
-    values = [rate for _, rate in rows]
 
-    print(f"\n{code} to USD, last 7 records:")
-    for day, rate in reversed(rows[:7]):
-        print(f"{day}  {rate:.4f}")
+def wallets_menu(user, rates):
+    while True:
+        print("\n==== Wallets ====")
+        print("1. My balances")
+        print("2. Deposit")
+        print("3. Exchange")
+        print("0. Back")
+        choice = input("Enter your choice: ").strip()
 
-    print(f"Average for 7 records: {total(values[:7]) / 7:.4f}")
-    print(f"Average for {len(values)} records: {total(values) / len(values):.4f}")
+        try:
+            if choice == "1":
+                rows = get_balance(user["id"])
+                if not rows:
+                    print("No wallets yet")
+                for code, balance in rows:
+                    print(f"{code}: {balance:.2f}")
+            elif choice == "2":
+                code = ask_accurancy("Currency", rates)
+                amount = ask_money()
+                if amount:
+                    deposit(user["id"], code, amount)
+                    print("Done")
+            elif choice == "3":
+                from_code = ask_accurancy("From", rates)
+                to_code = ask_accurancy("To", rates)
+                amount = ask_money()
+                if amount and from_code != to_code:
+                    result = round(convert(amount, from_code, to_code, rates), 2)
+                    exchange(user["id"], from_code, to_code, amount, result,
+                             convert(1, from_code, to_code, rates))
+                    print(f"{amount} {from_code} -> {result} {to_code}")
 
-    change = (values[0] - values[7]) / values[7] * 100
-    print(f"Change for a week: {change:+.2f}%")
+            elif choice == "0":
+                break
+            else:
+                print("Invalid choice")
+        except (ValueError, DatabaseError) as error:
+            print(error)
+
 
 
 def my_operations_menu(user):
@@ -58,16 +87,6 @@ def save_operation(user, from_code, to_code, amount, rates):
     except DatabaseError as error:
         print(f"Operation not saved: {error}")
 
-def operations_menu():
-    try:
-        rows = get_all_operations()
-    except DatabaseError as error:
-        print(f"Database error: {error}")
-        return
-    if not rows:
-        print("No operations yet")
-    for login, from_code, to_code, amount, rate in rows:
-        print(f"{login}: {amount} {from_code} -> {to_code}, rate {rate}")
 
 
 
@@ -114,64 +133,6 @@ def auth_menu():
             print("Invalid choice")
 
 
-def admin_menu(user):
-    while True:
-        print("\n==== Admin ====")
-        print("1. Audit log")
-        print("2. All operations")
-        print("0. Back")
-
-        choice = input("Enter your choice: ").strip()
-        if choice == "1":
-            audit_log_menu(user)
-        elif choice == "2":
-            operations_menu()
-        elif choice == "0":
-            break
-        else:
-            print("\nInvalid choice")
-
-
-def main_menu(user, rates, names):
-    while True:
-        print(f"\n==== Currency converter ({user['role']}) ====")
-        print("1. Converting")
-        print("2. List of currencies")
-        print("3. Quick converting")
-        print("4. Search currencies")
-        print("5. My operations")
-
-        if can(user, VIEW_STATS):
-            print("6. Statistics")
-
-        if can(user, VIEW_AUDIT):
-            print("Type 'admin' for admin menu")
-        print("0. Exit")
-
-        choice = input("Enter your choice: ").strip().lower()
-        if choice == "1":
-            converting_menu(user, rates)
-        elif choice == "2":
-            list_currencies_menu(rates, names)
-        elif choice == "3":
-            quick_converting_menu(rates)
-        elif choice == "4":
-            search_currencies_menu(rates, names)
-        elif choice == "5":
-            my_operations_menu(user)
-
-
-        elif choice == "6" and can(user, VIEW_STATS):
-            statistics_menu(rates)
-
-
-        elif choice == "admin" and can(user, VIEW_AUDIT):
-            admin_menu(user)
-        elif choice == "0":
-            print("Bye!")
-            break
-        else:
-            print("\nInvalid choice")
 
 
 def converting_menu(user, rates):
@@ -306,37 +267,46 @@ def show_rates_info(snapshot):
     else:
         print(f"Rates saved to database: {snapshot.added} new")
 
-def audit_log_menu(user):
-    try:
-        rows = load_audit_log(user)
-    except PermissionDeniedError as error:
-        print(f"Access denied: {error}")
-        return
-    except DatabaseError as error:
-        print(f"Database error: {error}")
-        return
 
-    if not rows:
-        print("Audit log is empty")
-        return
 
-    print("Time".ljust(22) + "User".ljust(16) + "Action".ljust(24) + "Table")
-    print("-" * 70)
-    for created_at, login, action, table_name in rows:
-        print(str(created_at)[:19].ljust(22) + (login or "-").ljust(16) + action.ljust(24) + table_name)
 
-def run():
-    user = auth_menu()
-    if user is None:
-        print("Bye!")
-        return
 
-    try:
-        snapshot = load_current_rates()
-    except RatesUnavailableError as error:
-        print(error)
-        return
 
-    show_rates_info(snapshot)
-    main_menu(user, snapshot.rates, load_currency_names())
 
+#-------------------------------------main menu -----------------------
+
+def main_menu(user, rates, names):
+    while True:
+        print(f"\n==== Currency converter ({user['role']}) ====")
+        print("1. Converting")
+        print("2. List of currencies")
+        print("3. Quick converting")
+        print("4. Search currencies")
+        print("5. My operations")
+        if can(user, USE_WALLETS):
+            print("6. Wallets")
+        if has_specials(user):
+            print("Type 'special' for special menu")
+        print("0. Exit")
+
+        choice = input("Enter your choice: ").strip().lower()
+        if choice == "1":
+            converting_menu(user, rates)
+        elif choice == "2":
+            list_currencies_menu(rates, names)
+        elif choice == "3":
+            quick_converting_menu(rates)
+        elif choice == "4":
+            search_currencies_menu(rates, names)
+        elif choice == "5":
+            my_operations_menu(user)
+        elif choice == "6" and can(user, USE_WALLETS):
+            wallets_menu(user, rates)
+
+        elif choice == "special" and has_specials(user):
+            specials_menu(user, rates)
+        elif choice == "0":
+            print("Bye!")
+            break
+        else:
+            print("\nInvalid choice")
