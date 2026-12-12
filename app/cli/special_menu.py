@@ -1,9 +1,11 @@
 from app.exceptions import DatabaseError, PermissionDeniedError
-from app.repositories.operations import get_all_operations
+from app.repositories.operations import get_all_operations, get_top_users
 from app.repositories.rates import get_history
 from app.services.auth import load_audit_log
 from app.services.conversion import total
 from app.services.permissions import can, VIEW_AUDIT, VIEW_STATS
+from app.repositories.carts import get_spending_by_marketplace
+
 
 
 def has_specials(user):
@@ -66,12 +68,46 @@ def operations_menu():
         print(f"{login}: {amount} {from_code} -> {to_code}, rate {rate}")
 
 
+def top_users_menu():
+    try:
+        rows = get_top_users()
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    if not rows:
+        print("No operations yet")
+    for place, (login, count) in enumerate(rows, start=1):
+        print(f"{place}. {login}: {count}")
+
+
+def spending_menu():
+    try:
+        rows = get_spending_by_marketplace()
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    if not rows:
+        print("No purchases yet")
+    for name, currency, spent in rows:
+        print(name.ljust(16) + f"{spent:.2f} {currency}")
+
+
+
+
+
+
+
+#============================ menu spec-----------------------------------------------
+
+
 def specials_menu(user, rates):
-    #нужное право, название, что запустить
+    #нужное право название и чо запустить
     items = [
         (VIEW_STATS, "Statistics", lambda: statistics_menu(rates)),
         (VIEW_AUDIT, "Audit log", lambda: audit_log_menu(user)),
         (VIEW_AUDIT, "All operations", operations_menu),
+        (VIEW_STATS, "Top users", top_users_menu),
+        (VIEW_STATS, "Spending by marketplace", spending_menu),
     ]
     #только точто разрешено роли номера
     available = [(title, action) for need, title, action in items if can(user, need)]

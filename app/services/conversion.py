@@ -1,22 +1,22 @@
-from functools import reduce  # reduce не встроен в Python, он лежит в functools
+from functools import reduce
 
-ROUNDING_DIGITS = 2  # до скольки знаков округляем результат конвертации
-RATE_DIGITS = 4  # до скольки знаков округляем средний курс
+ROUNDING_DIGITS = 2  #до скольки знаков округляем результат конвертации
+RATE_DIGITS = 4  #до скольки знаков округляем средний курс
 
 
 def convert(amount, from_code, to_code, rates):
-    # Конвертирует сумму через доллар: все курсы в rates даны к USD
-    in_usd = amount / rates[from_code]  # переводим в доллары
-    return in_usd * rates[to_code]  # из долларов в нужную валюту
+    #конвертирует сумму через доллар: все курсы в rates даны к USD
+    in_usd = amount / rates[from_code]  #переводим в доллары
+    return in_usd * rates[to_code]  #из долларов в нужную валюту
 
 
 def get_rate(item):
-    # item - пара (код, курс); нужна как key для сортировки по курсу
+    #item - пара (код, курс); нужна как key для сортировки по курсу
     return item[1]
 
 
 def convert_list(amounts, from_code, to_code, rates):
-    # Пересчитывает список сумм; map применяет лямбду к каждой сумме
+    #перещитывает список сумм; map применяет лямбду к каждой сумме
     return list(map(
         lambda amount: round(convert(amount, from_code, to_code, rates), ROUNDING_DIGITS),
         amounts,

@@ -2,12 +2,14 @@ import math
 import getpass
 from app.cli.special_menu import has_specials, specials_menu
 from app.services.conversion import convert, get_rate, convert_list, filter_rates, avg_rate, total
-from app.services.rates import load_current_rates, load_currency_names
 from app.services.auth import register_user, authenticate
 from app.services.permissions import can, USE_WALLETS
-from app.exceptions import DatabaseError, RatesUnavailableError
+from app.exceptions import DatabaseError, PermissionDeniedError
 from app.repositories.operations import add_operation, get_user_operations
-from app.repositories.wallets import deposit, get_balance, exchange
+from app.repositories.wallets import deposit, get_balance
+from app.services.wallets_cart import exchange_money, create_cart
+from app.repositories.carts import get_marketplaces
+
 
 def ask_accurancy(question, rates):
     while True:
@@ -16,6 +18,8 @@ def ask_accurancy(question, rates):
         if code in rates:
             return code
         print("Error: such currency not found, see the list in item 2")
+
+
 
 def ask_money():
     # пcоложительное число до копеек
@@ -56,19 +60,70 @@ def wallets_menu(user, rates):
                 to_code = ask_accurancy("To", rates)
                 amount = ask_money()
                 if amount and from_code != to_code:
-                    result = round(convert(amount, from_code, to_code, rates), 2)
-                    exchange(user["id"], from_code, to_code, amount, result,
-                             convert(1, from_code, to_code, rates))
+                    result = exchange_money(user, from_code, to_code, amount, rates)
                     print(f"{amount} {from_code} -> {result} {to_code}")
-
             elif choice == "0":
                 break
             else:
                 print("Invalid choice")
-        except (ValueError, DatabaseError) as error:
+        except (ValueError, DatabaseError, PermissionDeniedError) as error:
             print(error)
 
+def cart_menu(user, rates):
+    try:
+        marketplaces = get_marketplaces()
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    by_id = {row[0]: row for row in marketplaces}
 
+    target = ask_accurancy("Cart currency (total will be in it)", rates)
+    items = []
+    while True:
+        print("\nMarketplaces:")
+        for market_id, market_name, market_currency in marketplaces:
+            print(f"{market_id}. {market_name} ({market_currency})")
+        choice = input("Marketplace number (Enter to finish): ").strip()
+        if choice == "":
+            break
+        if not choice.isdigit() or int(choice) not in by_id:
+            print("Invalid marketplace")
+            continue
+
+        market_id, market_name, market_currency = by_id[int(choice)]
+        name = input("Item name: ").strip()
+        if not name:
+            print("Name must not be empty")
+            continue
+        amount = ask_money()
+        if amount is None:
+            continue
+        currency = input(f"Currency (Enter for {market_currency}): ").strip().upper() or market_currency
+        if currency not in rates:
+            print("Error: unknown currency code")
+            continue
+
+        items.append({"marketplace_id": market_id, "marketplace": market_name,
+                      "name": name, "amount": amount, "currency": currency})
+
+    if not items:
+        print("Cart is empty")
+        return
+
+    try:
+        ready, cart_total = create_cart(user, items, target, rates)
+    except PermissionDeniedError as error:
+        print(f"Access denied: {error}")
+        return
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+
+    print()
+    for item in ready:
+        print(f"{item['marketplace']}: {item['name']} {item['amount']} {item['currency']} "
+              f"= {item['converted']} {target}")
+    print(f"Total: {cart_total} {target}")
 
 def my_operations_menu(user):
     try:
@@ -285,6 +340,7 @@ def main_menu(user, rates, names):
         print("5. My operations")
         if can(user, USE_WALLETS):
             print("6. Wallets")
+            print("7. Cart")
         if has_specials(user):
             print("Type 'special' for special menu")
         print("0. Exit")
@@ -302,6 +358,8 @@ def main_menu(user, rates, names):
             my_operations_menu(user)
         elif choice == "6" and can(user, USE_WALLETS):
             wallets_menu(user, rates)
+        elif choice == "7" and can(user, USE_WALLETS):
+            cart_menu(user, rates)
 
         elif choice == "special" and has_specials(user):
             specials_menu(user, rates)

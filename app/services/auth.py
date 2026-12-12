@@ -3,7 +3,7 @@ import hmac  # сравнение хэшей
 import secrets  # случайная соль
 
 from app.repositories.users import find_user_by_login, create_user, get_audit_log
-from app.services.permissions import cant, VIEW_AUDIT
+from app.services.permissions import can, VIEW_AUDIT
 
 AUDIT_PAGE_SIZE = 20
 ITERATIONS = 100_000
@@ -53,5 +53,5 @@ def authenticate(login, password):
     return {"id": user["id"], "login": user["login"], "role": user["role"]}
 
 def load_audit_log(user, limit=AUDIT_PAGE_SIZE):
-    cant(user, VIEW_AUDIT)
+    can(user, VIEW_AUDIT)
     return get_audit_log(limit)

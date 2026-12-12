@@ -20,3 +20,11 @@ def get_user_operations(user_id):
         "WHERE user_id = %s ORDER BY id DESC LIMIT 20",
         (user_id,),
     )
+
+def get_top_users(limit=5):
+    return fetch_all(
+        "SELECT u.login, count(*) AS total "
+        "FROM operations o JOIN users u ON u.id = o.user_id "
+        "GROUP BY u.login ORDER BY total DESC, u.login LIMIT %s",
+        (limit,),
+    )
