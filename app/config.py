@@ -21,3 +21,9 @@ def get_db_settings():
         return load_config()["db"]
     except KeyError:
         raise ConfigError("config.json has no 'db' section")
+
+def get_ai_settings():
+    try:
+        return load_config()["ai"]
+    except KeyError:
+        raise ConfigError("config.json has no 'ai' section")

@@ -18,3 +18,6 @@ class RatesUnavailableError(AppError):
 
 class PermissionDeniedError(AppError):
     pass
+
+class AiError(AppError):
+    pass

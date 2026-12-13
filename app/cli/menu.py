@@ -4,10 +4,10 @@ from app.cli.special_menu import has_specials, specials_menu
 from app.services.conversion import convert, get_rate, convert_list, filter_rates, avg_rate, total
 from app.services.auth import register_user, authenticate
 from app.services.permissions import can, USE_WALLETS
-from app.exceptions import DatabaseError, PermissionDeniedError
+from app.exceptions import DatabaseError, PermissionDeniedError, AiError
 from app.repositories.operations import add_operation, get_user_operations
 from app.repositories.wallets import deposit, get_balance
-from app.services.wallets_cart import exchange_money, create_cart
+from app.services.wallets_cart import exchange_money, create_cart, check_budget, parse_cart_text
 from app.repositories.carts import get_marketplaces
 
 
@@ -69,15 +69,11 @@ def wallets_menu(user, rates):
         except (ValueError, DatabaseError, PermissionDeniedError) as error:
             print(error)
 
-def cart_menu(user, rates):
-    try:
-        marketplaces = get_marketplaces()
-    except DatabaseError as error:
-        print(f"Database error: {error}")
-        return
-    by_id = {row[0]: row for row in marketplaces}
 
-    target = ask_accurancy("Cart currency (total will be in it)", rates)
+
+
+def ask_items_manually(rates, marketplaces):
+    by_id = {row[0]: row for row in marketplaces}
     items = []
     while True:
         print("\nMarketplaces:")
@@ -105,6 +101,46 @@ def cart_menu(user, rates):
 
         items.append({"marketplace_id": market_id, "marketplace": market_name,
                       "name": name, "amount": amount, "currency": currency})
+    return items
+
+
+def ask_items_by_ai(rates, marketplaces):
+    text = input("Describe your purchases (what, price, currency, marketplace): ").strip()
+    if not text:
+        print("Nothing entered")
+        return []
+    try:
+        items, skipped = parse_cart_text(text, rates, marketplaces)
+    except AiError as error:
+        print(f"AI error: {error}")
+        return []
+
+    for item in items:
+        print(f"{item['marketplace']}: {item['name']} {item['amount']} {item['currency']}")
+    for name in skipped:
+        print(f"Skipped (unclear): {name}")
+    if not items or input("Calculate and save? (y/n): ").strip().lower() != "y":
+        return []
+    return items
+
+
+def cart_menu(user, rates):
+    try:
+        marketplaces = get_marketplaces()
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+
+    target = ask_accurancy("Cart currency (total will be in it)", rates)
+    mode = input("1 - enter items manually, 2 - describe in text (AI): ").strip()
+    mode = input("1 - enter items manually, 2 - describe in text (AI): ").strip()
+    if mode == "1":
+        items = ask_items_manually(rates, marketplaces)
+    elif mode == "2":
+        items = ask_items_by_ai(rates, marketplaces)
+    else:
+        print("Invalid choice")
+        return
 
     if not items:
         print("Cart is empty")
@@ -124,6 +160,16 @@ def cart_menu(user, rates):
         print(f"{item['marketplace']}: {item['name']} {item['amount']} {item['currency']} "
               f"= {item['converted']} {target}")
     print(f"Total: {cart_total} {target}")
+    try:
+        money, left = check_budget(user, cart_total, target, rates)
+    except DatabaseError as error:
+        print(f"Database error: {error}")
+        return
+    print(f"Your wallets in total: {money} {target}")
+    if left > 0:
+        print(f"Enough money left: {left} {target}")
+    else:
+        print(f"Not enough: need {-left} {target} more")
 
 def my_operations_menu(user):
     try:
@@ -186,6 +232,8 @@ def auth_menu():
 
         else:
             print("Invalid choice")
+
+
 
 
 

@@ -1,9 +1,12 @@
+import json
+import math
 from app.repositories.carts import save_cart
-
-from app.repositories.carts import save_cart
-from app.repositories.wallets import exchange
 from app.services.conversion import convert, total
 from app.services.permissions import cant, USE_WALLETS
+from app.repositories.wallets import get_balance, exchange
+from app.clients.ai_client import ask_ai
+from app.exceptions import AiError
+
 
 
 def exchange_money(user, from_code, to_code, amount, rates):
@@ -25,3 +28,52 @@ def create_cart(user, items, target_code, rates):
     cart_total = round(total([item["converted"] for item in ready]), 2)
     save_cart(user["id"], target_code, cart_total, ready)
     return ready, cart_total
+
+
+def check_budget(user, cart_total, target_code, rates):
+    #скок у пользователя денег во всех кошельках в валюте корзины
+    #и скок останется после покупки есл отрицательное число не хватает
+    balances = get_balance(user["id"])
+    money = round(total([convert(float(balance), code, target_code, rates) for code, balance in balances]), 2)
+    return money, round(money - cart_total, 2)
+
+
+def parse_cart_text(text, rates, marketplaces):
+    #просит нейронку разобрать текст в позиции и проверяет каждую.
+    # marketplaces: [(id, название, валюта)]
+    by_name = {name.lower(): (market_id, name) for market_id, name, _ in marketplaces}
+    prompt = (
+        "Turn the user's shopping list into JSON. Answer only with a JSON object "
+        '{"items": [{"name": string, "amount": number, "currency": string, "marketplace": string}]}. '
+        "amount is the price of one item, a number. "
+        "Keep item names in the language the user wrote them, but write brand and product names "
+        "in their original spelling (for example, 'логитеч' becomes 'Logitech', 'айфон' becomes 'iPhone'). "
+        "Write item names in the dictionary form (nominative singular, e.g. 'мышка', not 'мышку'). "
+        f"currency must be one of these codes: {', '.join(sorted(rates))}. "
+        f"marketplace must be one of: {', '.join(name for _, name, _ in marketplaces)}. "
+        "Skip items where the price, currency or marketplace is unclear. Do not calculate anything."
+    )
+    answer = ask_ai(prompt, text)
+    try:
+        data = json.loads(answer)["items"]  # разбор ответа
+        if not isinstance(data, list):
+            raise TypeError
+    except (json.JSONDecodeError, KeyError, TypeError):
+        raise AiError("AI returned an unexpected answer")
+
+    items, skipped = [], []
+    for row in data:
+        try:
+            name = str(row["name"]).strip()
+            amount = float(row["amount"])
+            currency = str(row["currency"]).strip().upper()
+            market = by_name[str(row["marketplace"]).strip().lower()]
+        except (KeyError, TypeError, ValueError):
+            skipped.append(str(row))
+            continue
+        if not name or not math.isfinite(amount) or amount <= 0 or currency not in rates:
+            skipped.append(name or str(row))
+            continue
+        items.append({"marketplace_id": market[0], "marketplace": market[1], "name": name,
+                      "amount": round(amount, 2), "currency": currency})
+    return items, skipped
