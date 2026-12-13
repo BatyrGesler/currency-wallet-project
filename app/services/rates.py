@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from app.clients.rates_client import get_rates_with_date
 from app.currency_names import NAMES
 from app.exceptions import DatabaseError, RatesApiError, RatesUnavailableError
-from app.repositories.rates import get_latest_rates, save_rates, get_currency_names
+from app.repositories.rates import get_latest_rates, save_rates, get_currency_names, get_history
 
 
 @dataclass
@@ -43,3 +43,14 @@ def load_currency_names():
         return get_currency_names()
     except DatabaseError:
         return NAMES
+
+
+def load_saved_rates():
+    saved = get_latest_rates()
+    if saved is None:
+        raise RatesUnavailableError("No saved rates in the database")
+    return saved
+
+
+def load_rate_history(code, days):
+    return [(day, float(rate)) for day, rate in get_history(code, days)]
