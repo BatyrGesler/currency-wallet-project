@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from app.clients.rates_client import get_rates_with_date
 from app.currency_names import NAMES
 from app.exceptions import DatabaseError, RatesApiError, RatesUnavailableError
-from app.repositories.rates import get_latest_rates, save_rates, get_currency_names, get_history
+from app.repositories.rates import get_latest_rates, save_rates, get_currency_names, get_history, get_rates_for_date
 
 
 @dataclass
@@ -15,8 +15,8 @@ class RatesSnapshot:
 
 
 def load_current_rates():
-    # Берёт свежие курсы из API и сохраняет их в БД.
-    # Если интернета нет, использует последние сохранённые в БД.
+    #хвтает свежие курсы из API и сохраняет их в БД.
+    #есл интернета нет, использует последние сохранённые в БД.
     try:
         rate_date, rates = get_rates_with_date()
     except RatesApiError:
@@ -54,3 +54,7 @@ def load_saved_rates():
 
 def load_rate_history(code, days):
     return [(day, float(rate)) for day, rate in get_history(code, days)]
+
+def load_rates_on_date(rate_date):
+    #за последнюю дату не позже указанной либо None
+    return get_rates_for_date(rate_date)

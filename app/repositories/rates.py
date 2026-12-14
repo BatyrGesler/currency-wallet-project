@@ -4,8 +4,8 @@ from app.db.connection import fetch_all, get_connection
 from app.exceptions import DatabaseError
 
 
+
 def save_rates(rate_date, rates):
-    """Сохранить курсы в БД; возвращает, сколько новых строк добавлено"""
     conn = get_connection()
     try:
         with conn:
@@ -34,7 +34,6 @@ def save_rates(rate_date, rates):
 
 
 def get_latest_rates():
-    """Курсы за последнюю дату в БД: (дата, {код: курс}) или None, если таблица пуста"""
     rows = fetch_all(
         "SELECT date, currency_code, rate FROM rates "
         "WHERE date = (SELECT max(date) FROM rates)"
@@ -46,7 +45,6 @@ def get_latest_rates():
 
 
 def get_history(code, days=7):
-    """История курсов одной валюты, новые даты первыми"""
     return fetch_all(
         "SELECT date, rate FROM rates WHERE currency_code = %s ORDER BY date DESC LIMIT %s",
         (code, days),
@@ -54,5 +52,15 @@ def get_history(code, days=7):
 
 
 def get_currency_names():
-    """Получить словарь кодов и названий валют из базы данных"""
     return dict(fetch_all("SELECT code, name FROM currencies"))
+
+
+def get_rates_for_date(rate_date):
+    rows = fetch_all(
+        "SELECT date, currency_code, rate FROM rates "
+        "WHERE date = (SELECT max(date) FROM rates WHERE date <= %s)",
+        (rate_date,),
+    )
+    if not rows:
+        return None
+    return rows[0][0], {code: float(rate) for _, code, rate in rows}

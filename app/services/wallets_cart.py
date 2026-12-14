@@ -3,7 +3,7 @@ import math
 from app.repositories.carts import save_cart
 from app.services.conversion import convert, total
 from app.services.permissions import cant, USE_WALLETS
-from app.repositories.wallets import get_balance, exchange
+from app.repositories.wallets import get_balance, exchange, deposit
 from app.clients.ai_client import ask_ai
 from app.exceptions import AiError
 
@@ -18,8 +18,7 @@ def exchange_money(user, from_code, to_code, amount, rates):
 
 
 def create_cart(user, items, target_code, rates):
-    # Считает каждую позицию в валюте корзины и итог, сохраняет корзину.
-    # Возвращает (позиции с полем converted, итог)
+    #Щитает каждую позицию в валюте корзины и итог и сохраняет корзину.
     cant(user, USE_WALLETS)
     ready = [
         dict(item, converted=round(convert(item["amount"], item["currency"], target_code, rates), 2))
@@ -77,3 +76,16 @@ def parse_cart_text(text, rates, marketplaces):
         items.append({"marketplace_id": market[0], "marketplace": market[1], "name": name,
                       "amount": round(amount, 2), "currency": currency})
     return items, skipped
+
+
+
+
+def load_balances(user):
+    cant(user, USE_WALLETS)
+    return get_balance(user["id"])
+
+
+def deposit_money(user, code, amount):
+    cant(user, USE_WALLETS)
+    deposit(user["id"], code, amount)
+
