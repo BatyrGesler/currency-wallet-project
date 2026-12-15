@@ -10,7 +10,7 @@ from app.exceptions import AiError
 
 
 def exchange_money(user, from_code, to_code, amount, rates):
-    # Обмен между кошельками; возвращает, сколько получено в новой валюте
+    #Обмен между кошельками возвращает, сколько получено в новой валюте
     cant(user, USE_WALLETS)
     result = round(convert(amount, from_code, to_code, rates), 2)
     exchange(user["id"], from_code, to_code, amount, result, convert(1, from_code, to_code, rates))

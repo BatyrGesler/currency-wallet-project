@@ -5,15 +5,27 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from datetime import date
 
+from pathlib import Path
+from fastapi.responses import HTMLResponse
+
+
 from app.exceptions import AppError, PermissionDeniedError
-from app.services.auth import authenticate, register_user
+from app.services.auth import authenticate, register_user, change_login, change_user_password
 from app.services.conversion import convert
-from app.services.rates import load_rate_history, load_saved_rates, load_rates_on_date
+from app.services.rates import load_rate_history, load_saved_rates, load_rates_on_date, load_currency_names
 from app.services.wallets_cart import deposit_money, exchange_money, load_balances
 
 
 
 app = FastAPI()
+
+INDEX_HTML = Path(__file__).with_name("index.html")
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def index_page():
+    return INDEX_HTML.read_text(encoding="utf-8")
+
 
 bearer = HTTPBearer(auto_error=False)
 SESSIONS = {}  #токен - пользователь {"id", "login", "role"}  живёт пока работает сервер
@@ -32,6 +44,13 @@ class ExchangeRequest(BaseModel):
     to_code: str
     amount: float
 
+class ChangeLoginRequest(BaseModel):
+    password: str
+    new_login: str
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str
+    new_password: str
 
 def check_amount(amount):
     amount = round(amount, 2)
@@ -88,12 +107,40 @@ def login(data: Credentials):
 def me(user: dict = Depends(current_user)):
     return user
 
+@app.post("/me/login")
+def change_my_login(data: ChangeLoginRequest, user: dict = Depends(current_user)):
+    new_login = data.new_login.strip().lower()
+    try:
+        renamed = change_login(user, data.password, new_login)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    if not renamed: raise HTTPException(status_code=409, detail="This login is already taken")
+
+    for session in SESSIONS.values():
+        if session["id"] == user["id"]: session["login"] = new_login
+
+    return {"login": new_login}
+
+
+@app.post("/me/password")
+def change_my_password(data: ChangePasswordRequest, user: dict = Depends(current_user)):
+    try:
+        change_user_password(user, data.old_password, data.new_password)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    return {"detail": "Password changed"}
 
 
 @app.get("/rates")
 def get_rates():
     rate_date, rates = load_saved_rates()
-    return {"rate_date": rate_date, "base": "USD", "rates": rates}
+    names = load_currency_names()
+    return {
+        "rate_date": rate_date,
+        "base": "USD",
+        "rates": [{"code": code, "name": names.get(code, ""), "rate": rate} for code, rate in rates.items()],
+    }
 
 
 

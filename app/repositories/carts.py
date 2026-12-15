@@ -23,7 +23,6 @@ def get_marketplaces():
 
 
 def save_cart(user_id, target_code, cart_total, items):
-    # Шапка и позиции одной транзакцией: либо всё, либо ничего
     conn = get_connection()
     try:
         with conn:

@@ -2,7 +2,7 @@ import hashlib  # хэширование
 import hmac  # сравнение хэшей
 import secrets  # случайная соль
 
-from app.repositories.users import find_user_by_login, create_user, get_audit_log
+from app.repositories.users import find_user_by_login, create_user, get_audit_log, update_login, update_password_hash
 from app.services.permissions import can, VIEW_AUDIT
 
 AUDIT_PAGE_SIZE = 20
@@ -55,3 +55,21 @@ def authenticate(login, password):
 def load_audit_log(user, limit=AUDIT_PAGE_SIZE):
     can(user, VIEW_AUDIT)
     return get_audit_log(limit)
+
+
+def change_user_password(user, old_password, new_password):
+    if len(new_password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"New password must be at least {MIN_PASSWORD_LENGTH} characters")
+    row = find_user_by_login(user["login"])
+    if row is None or not verify_password(old_password, row["password_hash"]):
+        raise ValueError("Wrong current password")
+    update_password_hash(user["id"], hash_password(new_password))
+
+
+def change_login(user, password, new_login):
+    if len(new_login) < 3:
+        raise ValueError("Login must be at least 3 characters")
+    row = find_user_by_login(user["login"])
+    if row is None or not verify_password(password, row["password_hash"]):
+        raise ValueError("Wrong password")
+    return update_login(user["id"], new_login)

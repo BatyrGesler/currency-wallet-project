@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currency wallet</title>
+<style>
+  :root {
+    --bg: #f2f4f6;
+    --surface: #ffffff;
+    --ink: #14212b;
+    --muted: #556674;
+    --line: #d6dde3;
+    --accent: #0b6e4f;
+    --accent-ink: #ffffff;
+    --danger: #b3261e;
+    --danger-bg: #fdecea;
+    --ok: #0b6e4f;
+    --radius: 6px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10171d;
+      --surface: #18222b;
+      --ink: #e8eef2;
+      --muted: #9aabb8;
+      --line: #2b3947;
+      --accent: #4cc38a;
+      --accent-ink: #06261a;
+      --danger: #ff9a92;
+      --danger-bg: #3a1f1d;
+      --ok: #4cc38a;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .75rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 1.125rem; font-weight: 650; letter-spacing: .01em; }
+  .session { display: flex; align-items: center; gap: .75rem; font-size: .9rem; color: var(--muted); }
+  .session strong { color: var(--ink); font-weight: 600; }
+
+  .shell { display: grid; grid-template-columns: 13rem 1fr; min-height: calc(100vh - 3.4rem); }
+  .nav { padding: 1rem .75rem; border-right: 1px solid var(--line); display: grid; align-content: start; gap: .25rem; }
+  .nav button {
+    text-align: left; padding: .55rem .75rem; border: 0; background: transparent; border-radius: var(--radius);
+    cursor: pointer; color: var(--muted);
+  }
+  .nav button:hover { background: var(--bg); color: var(--ink); }
+  .nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .nav button[hidden] { display: none; }
+
+  main { padding: 1.5rem; max-width: 62rem; width: 100%; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+  .panel[hidden] { display: none; }
+  .panel + .panel { margin-top: 1rem; }
+  h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+  .hint { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; max-width: 60ch; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-bottom: 1rem; }
+  label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
+  input, select {
+    padding: .5rem .65rem; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); min-width: 8rem;
+  }
+  input.wide { min-width: 16rem; }
+  button.primary, button.secondary {
+    padding: .5rem 1rem; border-radius: var(--radius); cursor: pointer; border: 1px solid var(--accent);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button.secondary { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .55; cursor: progress; }
+
+  .error {
+    margin: 0 0 1rem; padding: .6rem .8rem; border-radius: var(--radius);
+    background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger);
+  }
+  .error[hidden] { display: none; }
+  .notice { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: var(--radius); border: 1px solid var(--ok); color: var(--ok); }
+  .notice[hidden] { display: none; }
+  .empty { color: var(--muted); padding: 1rem 0; }
+
+  .tablewrap { max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: left; }
+  thead th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--ok); }
+  .neg { color: var(--danger); }
+  .meta { margin: .5rem 0 0; color: var(--muted); font-size: .88rem; }
+
+  .figure { font-size: 2.4rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; margin: .25rem 0; }
+  .figure small { font-size: 1.1rem; font-weight: 500; color: var(--muted); margin-left: .25rem; }
+  .lines { margin: .75rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  .lines li { padding: .25rem 0; border-bottom: 1px solid var(--line); }
+  .spark { width: 100%; height: 7rem; color: var(--accent); margin-top: .75rem; }
+
+  details { margin-top: 1rem; font-size: .85rem; color: var(--muted); }
+  details pre { margin: .5rem 0 0; padding: .75rem; background: var(--bg); border-radius: var(--radius); overflow: auto; max-height: 14rem; color: var(--ink); }
+
+  @media (max-width: 720px) {
+    .shell { grid-template-columns: 1fr; }
+    .nav { grid-auto-flow: column; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: .5rem; }
+    main { padding: 1rem; }
+    input.wide { min-width: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Currency wallet</div>
+  <div class="session" id="session"></div>
+</header>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Разделы">
+    <button type="button" data-tab="rates">Курсы</button>
+    <button type="button" data-tab="convert">Конвертер</button>
+    <button type="button" data-tab="history">История курса</button>
+    <button type="button" data-tab="wallets" data-needs="client">Кошельки</button>
+    <button type="button" data-tab="account">Аккаунт</button>
+    <button type="button" data-tab="api">API</button>
+  </nav>
+
+  <main>
+    <p class="error" id="boot-error" role="alert" hidden></p>
+
+    <section class="panel" id="tab-rates" hidden>
+      <h2>Курсы валют</h2>
+      <p class="hint">Курсы к доллару США из базы данных. Поиск, порог и сортировка работают прямо в таблице.</p>
+      <p class="error" id="rates-error" role="alert" hidden></p>
+      <div class="controls">
+        <label>Поиск по коду или названию <input class="wide" id="rates-search" type="search" placeholder="kzt или тенге"></label>
+        <label>Курс выше <input id="rates-threshold" type="text" inputmode="decimal" placeholder="например 100"></label>
+        <label>Сортировка
+          <select id="rates-sort">
+            <option value="code">По коду</option>
+            <option value="asc">По курсу, по возрастанию</option>
+            <option value="desc">По курсу, по убыванию</option>
+          </select>
+        </label>
+        <button class="secondary" type="button" id="rates-reload">Обновить</button>
+      </div>
+      <div id="rates-out"></div>
+      <details><summary>Ответ сервера</summary><pre id="rates-raw"></pre></details>
+    </section>
+
+    <section class="panel" id="tab-convert" hidden>
+      <h2>Конвертер</h2>
+      <p class="hint">Введите одну сумму или несколько через пробел, например 10 25,5 100. Расчёт идёт через курсы из базы.</p>
+      <p class="error" id="convert-error" role="alert" hidden></p>
+      <form class="controls" id="convert-form">
+        <label>Суммы <input class="wide" id="convert-amounts" type="text" inputmode="decimal" value="100" required></label>
+        <label>Из валюты <input id="convert-from" list="codes" value="USD" required></label>
+        <label>В валюту <input id="convert-to" list="codes" value="KZT" required></label>
+        <label id="convert-date-wrap" hidden>На дату <input id="convert-date" type="date"></label>
+        <button class="primary" type="submit">Посчитать</button>
+      </form>
+      <div id="convert-out"></div>
+      <details><summary>Ответ сервера</summary><pre id="convert-raw"></pre></details>
+    </section>
+
+    <section class="panel" id="tab-history" hidden>
+      <h2>История курса</h2>
+      <p class="hint">Как менялся курс валюты к доллару. Внизу считается изменение за неделю.</p>
+      <p class="error" id="history-error" role="alert" hidden></p>
+      <form class="controls" id="history-form">
+        <label>Валюта <input id="history-code" list="codes" value="KZT" required></label>
+        <label>Дней <input id="history-days" type="number" min="2" max="365" value="14" required></label>
+        <button class="primary" type="submit">Показать</button>
+      </form>
+      <div id="history-out"></div>
+      <details><summary>Ответ сервера</summary><pre id="history-raw"></pre></details>
+    </section>
+
+    <section class="panel" id="tab-wallets" hidden>
+      <h2>Кошельки</h2>
+      <p class="hint">Баланс по валютам. Пополнение создаёт кошелёк, если его ещё нет. Обмен идёт по курсам из базы.</p>
+      <p class="error" id="wallets-error" role="alert" hidden></p>
+      <p class="notice" id="wallets-ok" role="status" hidden></p>
+      <div id="wallets-gate" hidden>
+        <p class="empty">Кошельки доступны после входа.</p>
+        <button class="primary" type="button" data-goto="account">Войти</button>
+      </div>
+      <div id="wallets-body" hidden>
+        <div id="wallets-out"></div>
+
+        <h3>Пополнить</h3>
+        <form class="controls" id="deposit-form">
+          <label>Валюта <input id="deposit-currency" list="codes" value="USD" required></label>
+          <label>Сумма <input id="deposit-amount" type="text" inputmode="decimal" value="100" required></label>
+          <button class="primary" type="submit">Пополнить</button>
+        </form>
+
+        <h3>Обменять</h3>
+        <form class="controls" id="exchange-form">
+          <label>Из валюты <input id="exchange-from" list="codes" value="USD" required></label>
+          <label>В валюту <input id="exchange-to" list="codes" value="KZT" required></label>
+          <label>Сумма <input id="exchange-amount" type="text" inputmode="decimal" value="10" required></label>
+          <button class="primary" type="submit">Обменять</button>
+        </form>
+        <details><summary>Ответ сервера</summary><pre id="wallets-raw"></pre></details>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-account" hidden>
+      <h2>Аккаунт</h2>
+      <p class="hint">Новый аккаунт получает роль client. Роль админа и аналитика выдаётся в базе данных.</p>
+      <p class="error" id="account-error" role="alert" hidden></p>
+      <p class="notice" id="account-ok" role="status" hidden></p>
+      <form class="controls" id="login-form">
+        <label>Логин <input id="login-name" autocomplete="username" required></label>
+        <label>Пароль <input id="login-password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Войти</button>
+        <button class="secondary" type="button" id="register-btn">Создать аккаунт</button>
+      </form>
+      <div id="account-out"></div>
+
+      <div id="account-extra" hidden>
+        <h3>Мои кошельки</h3>
+        <div id="account-wallets"></div>
+
+        <h3>Сменить логин</h3>
+        <p class="error" id="login-change-error" role="alert" hidden></p>
+        <p class="notice" id="login-change-ok" role="status" hidden></p>
+        <form class="controls" id="change-login-form">
+          <label>Новый логин <input id="new-login" autocomplete="username" required></label>
+          <label>Текущий пароль <input id="new-login-password" type="password" autocomplete="current-password" required></label>
+          <button class="primary" type="submit">Сменить логин</button>
+        </form>
+
+        <h3>Сменить пароль</h3>
+        <p class="error" id="password-change-error" role="alert" hidden></p>
+        <p class="notice" id="password-change-ok" role="status" hidden></p>
+        <form class="controls" id="change-password-form">
+          <label>Текущий пароль <input id="old-password" type="password" autocomplete="current-password" required></label>
+          <label>Новый пароль <input id="new-password" type="password" autocomplete="new-password" required></label>
+          <button class="primary" type="submit">Сменить пароль</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-api" hidden>
+      <h2>Методы API</h2>
+      <p class="hint">Страница сама читает список методов сервера. Здесь видно, какому действию соответствует какой адрес.</p>
+      <div id="api-out"></div>
+      <p class="meta"><a href="/docs" target="_blank" rel="noopener">Открыть Swagger</a></p>
+    </section>
+  </main>
+</div>
+
+<datalist id="codes"></datalist>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- утилиты ---------- */
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const nf = (min, max) => new Intl.NumberFormat('ru-RU', { minimumFractionDigits: min, maximumFractionDigits: max });
+  const fmtMoney = (n) => nf(2, 2).format(n);
+  const fmtRate = (n) => nf(4, 4).format(n);
+  const fmtPercent = (n) => (n > 0 ? '+' : '') + nf(2, 2).format(n) + '%';
+
+  const state = { token: null, user: null, role: null, spec: null, endpoints: [], routes: {}, codes: [], ratesRows: [] };
+
+  const storage = {
+    get() { try { return JSON.parse(sessionStorage.getItem('cw-session') || 'null'); } catch (e) { return null; } },
+    set(value) { try { sessionStorage.setItem('cw-session', JSON.stringify(value)); } catch (e) { /* без хранилища работаем без запоминания входа */ } },
+    clear() { try { sessionStorage.removeItem('cw-session'); } catch (e) { /* ничего */ } },
+  };
+
+  class ApiError extends Error {
+    constructor(status, message) { super(message); this.status = status; }
+  }
+
+  /* ---------- чтение списка методов из openapi.json ---------- */
+  function resolveRef(spec, node) {
+    let current = node;
+    for (let guard = 0; current && current.$ref && guard < 10; guard += 1) {
+      current = current.$ref.replace(/^#\//, '').split('/').reduce((obj, key) => (obj ? obj[key] : undefined), spec);
+    }
+    return current;
+  }
+
+  function collectParams(spec, pathItem, op) {
+    return [...(pathItem.parameters || []), ...(op.parameters || [])]
+      .map((p) => resolveRef(spec, p))
+      .filter(Boolean)
+      .map((p) => ({ name: p.name, in: p.in, required: Boolean(p.required) }));
+  }
+
+  function collectBody(spec, op) {
+    const content = op.requestBody ? (resolveRef(spec, op.requestBody) || {}).content : null;
+    if (!content) return null;
+    const json = content['application/json'];
+    const form = content['application/x-www-form-urlencoded'];
+    const media = json || form;
+    if (!media) return null;
+    const schema = resolveRef(spec, media.schema) || {};
+    const properties = {};
+    Object.entries(schema.properties || {}).forEach(([name, prop]) => { properties[name] = resolveRef(spec, prop) || {}; });
+    return { encoding: json ? 'json' : 'form', properties, required: schema.required || [] };
+  }
+
+  async function loadSpec() {
+    const response = await fetch('/openapi.json');
+    if (!response.ok) throw new Error('Не удалось прочитать /openapi.json');
+    const spec = await response.json();
+    const list = [];
+    Object.entries(spec.paths || {}).forEach(([path, item]) => {
+      Object.entries(item).forEach(([method, op]) => {
+        if (!['get', 'post', 'put', 'patch', 'delete'].includes(method)) return;
+        list.push({ path, method: method.toUpperCase(), params: collectParams(spec, item, op), body: collectBody(spec, op) });
+      });
+    });
+    state.spec = spec;
+    state.endpoints = list;
+  }
+
+  function resolveRoutes() {
+    const byLength = (a, b) => a.path.length - b.path.length;
+    const find = (method, include, exclude = []) => state.endpoints
+      .filter((ep) => ep.method === method
+        && include.some((k) => ep.path.toLowerCase().includes(k))
+        && !exclude.some((k) => ep.path.toLowerCase().includes(k)))
+      .sort(byLength)[0] || null;
+
+    state.routes = {
+      rates: find('GET', ['rates'], ['history', 'convert']),
+      convert: find('GET', ['convert']) || find('POST', ['convert'], ['list']),
+      history: find('GET', ['history']),
+      register: find('POST', ['register', 'signup']),
+      login: find('POST', ['login', 'signin']) || find('POST', ['token']),
+      balance: find('GET', ['balance']) || find('GET', ['wallet'], ['deposit', 'exchange', 'history', 'operation']),
+      deposit: find('POST', ['deposit', 'topup', 'replenish']),
+      exchange: find('POST', ['exchange']),
+    };
+  }
+
+  /* ---------- сопоставление полей: какое поле API что означает ---------- */
+  const SEMANTICS = [
+    ['amounts', /amounts$/i],
+    ['amount', /amount|sum|value|qty|quantity/i],
+    ['from', /(^|[_-])from([_-]|$)|source|src/i],
+    ['to', /(^|[_-])to([_-]|$)|target|dest/i],
+    ['login', /^(login|username|user_name|user|email)$/i],
+    ['password', /pass/i],
+    ['days', /days|limit|period|count|size/i],
+    ['date', /date/i],
+    ['currency', /currency|code|symbol|^cur$/i],
+  ];
+  const semanticOf = (name) => { const hit = SEMANTICS.find(([, re]) => re.test(name)); return hit ? hit[0] : null; };
+
+  function securityHeaders() {
+    const headers = {};
+    if (!state.token) return headers;
+    headers.Authorization = 'Bearer ' + state.token;
+    const schemes = (state.spec && state.spec.components && state.spec.components.securitySchemes) || {};
+    Object.values(schemes).forEach((scheme) => {
+      if (scheme.type === 'apiKey' && scheme.in === 'header' && scheme.name) headers[scheme.name] = state.token;
+    });
+    return headers;
+  }
+
+  function buildRequest(ep, values) {
+    let url = ep.path;
+    const query = new URLSearchParams();
+    const headers = securityHeaders();
+    const missing = [];
+
+    ep.params.forEach((p) => {
+      if (/token/i.test(p.name) && state.token) {
+        if (p.in === 'query') query.set(p.name, state.token);
+        if (p.in === 'header') headers[p.name] = /authorization/i.test(p.name) ? 'Bearer ' + state.token : state.token;
+        return;
+      }
+      if (p.in === 'header') return;
+      const key = semanticOf(p.name);
+      const value = key ? values[key] : undefined;
+      if (value === undefined || value === '') { if (p.required) missing.push(p.name); return; }
+      if (p.in === 'path') url = url.replace('{' + p.name + '}', encodeURIComponent(value));
+      else query.set(p.name, value);
+    });
+
+    let body;
+    if (ep.body) {
+      const data = {};
+      Object.entries(ep.body.properties).forEach(([name, schema]) => {
+        const key = semanticOf(name);
+        let value = key ? values[key] : undefined;
+        if (key === 'amount' && schema.type === 'array' && values.amount !== undefined) value = [values.amount];
+        if (value === undefined || value === '') { if (ep.body.required.includes(name)) missing.push(name); return; }
+        if (schema.type === 'string') value = String(value);
+        data[name] = value;
+      });
+      if (ep.body.encoding === 'json') {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify(data);
+      } else {
+        headers['Content-Type'] = 'application/x-www-form-urlencoded';
+        body = new URLSearchParams(data).toString();
+      }
+    }
+
+    const qs = query.toString();
+    return { url: qs ? url + '?' + qs : url, headers, body, missing };
+  }
+
+  function detailText(data) {
+    if (data && typeof data === 'object' && data.detail !== undefined) {
+      const d = data.detail;
+      if (typeof d === 'string') return d;
+      if (Array.isArray(d)) return d.map((x) => (x && x.msg ? x.msg + (x.loc ? ' (' + x.loc.slice(1).join('.') + ')' : '') : JSON.stringify(x))).join('; ');
+      return JSON.stringify(d);
+    }
+    return typeof data === 'string' && data ? data : 'без пояснения';
+  }
+
+  const STATUS_TEXT = {
+    400: 'Запрос отклонён', 401: 'Нужно войти', 403: 'Нет прав для этого действия', 404: 'Не найдено',
+    409: 'Конфликт', 422: 'Неверные данные', 503: 'Сервер не смог получить данные',
+  };
+
+  async function call(ep, values = {}) {
+    if (!ep) throw new ApiError(0, 'Такого метода нет в API. Список найденных методов на вкладке «API».');
+    const { url, headers, body, missing } = buildRequest(ep, values);
+    if (missing.length) {
+      throw new ApiError(0, 'Метод ' + ep.method + ' ' + ep.path + ' требует поле «' + missing.join(', ') + '», которого страница не знает.');
+    }
+    let response;
+    try {
+      response = await fetch(url, { method: ep.method, headers, body });
+    } catch (e) {
+      throw new ApiError(0, 'Сервер не отвечает. Проверьте, что запущен uvicorn.');
+    }
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    if (!response.ok) {
+      const base = STATUS_TEXT[response.status];
+      const detail = detailText(data);
+      throw new ApiError(response.status, base ? base + ': ' + detail : 'Ошибка ' + response.status + ': ' + detail);
+    }
+    return data;
+  }
+
+  /* ---------- разбор ответов неизвестной формы ---------- */
+  const pick = (obj, re) => { const key = Object.keys(obj).find((k) => re.test(k)); return key === undefined ? undefined : obj[key]; };
+  const isNum = (v) => v !== null && v !== '' && typeof v !== 'object' && Number.isFinite(Number(v));
+
+  function toPairs(data, keyRe, valueRe, wrapRe, depth = 0) {
+    if (depth > 3 || data === null || data === undefined) return [];
+    if (Array.isArray(data)) {
+      const rows = [];
+      data.forEach((item) => {
+        if (Array.isArray(item) && item.length >= 2 && isNum(item[1])) rows.push({ key: String(item[0]), value: Number(item[1]), extra: {} });
+        else if (isObj(item)) {
+          const k = pick(item, keyRe);
+          const v = pick(item, valueRe);
+          if (k !== undefined && isNum(v)) rows.push({ key: String(k), value: Number(v), extra: item });
+        }
+      });
+      return rows;
+    }
+    if (isObj(data)) {
+      for (const k of Object.keys(data)) {
+        if (wrapRe.test(k) && data[k] && typeof data[k] === 'object') {
+          const rows = toPairs(data[k], keyRe, valueRe, wrapRe, depth + 1);
+          if (rows.length) return rows;
+        }
+      }
+      const rows = [];
+      Object.entries(data).forEach(([k, v]) => {
+        if (isNum(v)) rows.push({ key: k, value: Number(v), extra: {} });
+        else if (isObj(v)) {
+          const inner = pick(v, valueRe);
+          if (isNum(inner)) rows.push({ key: k, value: Number(inner), extra: v });
+        }
+      });
+      return rows;
+    }
+    return [];
+  }
+
+  const RATE_KEY = /^(code|currency|currency_code|symbol|cur)$/i;
+  const RATE_VALUE = /^(rate|value|price|usd)$/i;
+  const RATE_WRAP = /rates|items|data|result|currencies/i;
+  const HIST_KEY = /date|day|time/i;
+  const HIST_WRAP = /history|rates|items|data|result|points|days/i;
+  const BAL_KEY = /currency|code|symbol/i;
+  const BAL_VALUE = /balance|amount|value/i;
+  const BAL_WRAP = /balances|wallets|items|data|result/i;
+
+  function findDeep(data, re, depth = 0) {
+    if (depth > 3 || !isObj(data)) return undefined;
+    for (const [k, v] of Object.entries(data)) {
+      if (re.test(k) && typeof v === 'string' && v) return v;
+    }
+    for (const v of Object.values(data)) {
+      const inner = findDeep(v, re, depth + 1);
+      if (inner !== undefined) return inner;
+    }
+    return undefined;
+  }
+
+  function extractResult(data, depth = 0) {
+    if (isNum(data)) return { value: Number(data), rate: undefined };
+    if (!isObj(data) || depth > 2) return null;
+    const rate = isNum(data.rate) ? Number(data.rate) : undefined;
+    for (const re of [/^(result|converted|converted_amount)$/i, /to_amount|amount_to|total|value/i]) {
+      const hit = pick(data, re);
+      if (isNum(hit)) return { value: Number(hit), rate };
+      if (isObj(hit)) { const inner = extractResult(hit, depth + 1); if (inner) return inner; }
+    }
+    const numeric = Object.entries(data).filter(([k, v]) => isNum(v) && !/^(rate|amount|from)/i.test(k));
+    return numeric.length ? { value: Number(numeric[numeric.length - 1][1]), rate } : null;
+  }
+
+  /* ---------- вывод ---------- */
+  function showError(id, error) {
+    const box = $('#' + id);
+    if (!error) { box.hidden = true; box.textContent = ''; return; }
+    if (error.status === 401 && state.token) {
+      logout();
+      box.textContent = 'Сессия закончилась. Войдите снова.';
+    } else {
+      box.textContent = error.message || String(error);
+    }
+    box.hidden = false;
+  }
+  function showNotice(id, text) {
+    const box = $('#' + id);
+    box.textContent = text || '';
+    box.hidden = !text;
+  }
+  const setRaw = (id, data) => { $('#' + id).textContent = JSON.stringify(data, null, 2); };
+
+  function bindForm(formId, errorId, handler) {
+    const form = $('#' + formId);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await run($('button[type="submit"]', form), errorId, handler);
+    });
+  }
+  async function run(button, errorId, handler) {
+    showError(errorId, null);
+    if (button) button.disabled = true;
+    try { await handler(); } catch (error) { showError(errorId, error); } finally { if (button) button.disabled = false; }
+  }
+
+  function fillCodeList() {
+    $('#codes').innerHTML = state.codes.map((code) => '<option value="' + esc(code) + '"></option>').join('');
+  }
+
+  function parseAmount(text) {
+    const value = Number(String(text).trim().replace(',', '.'));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  const upper = (id) => $('#' + id).value.trim().toUpperCase();
+
+  /* ---------- курсы ---------- */
+  async function loadRates() {
+    const data = await call(state.routes.rates);
+    setRaw('rates-raw', data);
+    state.ratesRows = toPairs(data, RATE_KEY, RATE_VALUE, RATE_WRAP);
+    state.codes = state.ratesRows.map((row) => row.key).sort();
+    fillCodeList();
+    renderRates();
+  }
+
+  function renderRates() {
+    const out = $('#rates-out');
+    const query = $('#rates-search').value.trim().toLowerCase();
+    const thresholdText = $('#rates-threshold').value.trim().replace(',', '.');
+    const threshold = thresholdText === '' ? null : Number(thresholdText);
+    const sort = $('#rates-sort').value;
+
+    if (!state.ratesRows.length) {
+      out.innerHTML = '<p class="empty">Курсов нет. Сырой ответ сервера лежит в блоке «Ответ сервера» ниже.</p>';
+      return;
+    }
+    let rows = state.ratesRows.filter((row) => {
+      const name = String(row.extra.name || '').toLowerCase();
+      if (query && !row.key.toLowerCase().includes(query) && !name.includes(query)) return false;
+      if (threshold !== null && Number.isFinite(threshold) && !(row.value > threshold)) return false;
+      return true;
+    });
+    if (sort === 'asc') rows.sort((a, b) => a.value - b.value);
+    else if (sort === 'desc') rows.sort((a, b) => b.value - a.value);
+    else rows.sort((a, b) => a.key.localeCompare(b.key));
+
+    if (!rows.length) { out.innerHTML = '<p class="empty">Ничего не найдено. Измените поиск или порог.</p>'; return; }
+    const hasName = rows.some((row) => row.extra.name);
+    const average = rows.reduce((sum, row) => sum + row.value, 0) / rows.length;
+    out.innerHTML = '<div class="tablewrap"><table><thead><tr><th>Код</th>' + (hasName ? '<th>Название</th>' : '')
+      + '<th class="num">Курс к USD</th></tr></thead><tbody>'
+      + rows.map((row) => '<tr><td>' + esc(row.key) + '</td>' + (hasName ? '<td>' + esc(row.extra.name || '') + '</td>' : '')
+        + '<td class="num">' + fmtRate(row.value) + '</td></tr>').join('')
+      + '</tbody></table></div><p class="meta">Показано ' + rows.length + ' из ' + state.ratesRows.length
+      + '. Средний курс: ' + fmtRate(average) + '</p>';
+  }
+
+  /* ---------- конвертер ---------- */
+  async function runConvert() {
+    const amounts = $('#convert-amounts').value.trim().split(/\s+/).map(parseAmount);
+    if (!amounts.length || amounts.some((a) => a === null)) throw new ApiError(0, 'Суммы должны быть положительными числами, например: 10 25,5 100');
+    const from = upper('convert-from');
+    const to = upper('convert-to');
+    const date = $('#convert-date').value || undefined;
+
+    const responses = await Promise.all(amounts.map((amount) => call(state.routes.convert, { amount, from, to, date })));
+    setRaw('convert-raw', responses.length === 1 ? responses[0] : responses);
+
+    const results = responses.map((data) => extractResult(data));
+    if (results.some((r) => r === null)) {
+      $('#convert-out').innerHTML = '<p class="empty">Сервер ответил, но число результата не найдено. Смотрите «Ответ сервера» ниже.</p>';
+      return;
+    }
+    const total = results.reduce((sum, r) => sum + r.value, 0);
+    const amountSum = amounts.reduce((sum, a) => sum + a, 0);
+    const shownValue = amounts.length > 1 ? total : results[0].value;
+    const rate = results[0].rate !== undefined ? results[0].rate : results[0].value / amounts[0];
+    let html = '<div class="figure">' + fmtMoney(shownValue) + '<small>' + esc(to) + '</small></div>';
+    html += '<p class="meta">' + (amounts.length > 1 ? 'Итого за ' + fmtMoney(amountSum) + ' ' + esc(from) + '. ' : '')
+      + '1 ' + esc(from) + ' = ' + fmtRate(rate) + ' ' + esc(to) + '</p>';
+    if (amounts.length > 1) {
+      html += '<ul class="lines">' + amounts.map((a, i) => '<li>' + fmtMoney(a) + ' ' + esc(from) + ' = ' + fmtMoney(results[i].value) + ' ' + esc(to) + '</li>').join('') + '</ul>';
+    }
+    $('#convert-out').innerHTML = html;
+  }
+
+  /* ---------- история ---------- */
+  function sparkline(points) {
+    if (points.length < 2) return '';
+    const w = 600; const h = 120; const pad = 6;
+    const min = Math.min(...points); const max = Math.max(...points);
+    const span = max - min || 1;
+    const coords = points.map((v, i) => (pad + i * (w - 2 * pad) / (points.length - 1)).toFixed(1) + ','
+      + (h - pad - (v - min) / span * (h - 2 * pad)).toFixed(1)).join(' ');
+    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="График курса">'
+      + '<polyline points="' + coords + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  async function runHistory() {
+    const currency = upper('history-code');
+    const days = Number($('#history-days').value);
+    if (!currency) throw new ApiError(0, 'Укажите код валюты, например KZT.');
+    if (!Number.isInteger(days) || days < 2) throw new ApiError(0, 'Дней должно быть целое число от 2.');
+
+    const data = await call(state.routes.history, { currency, days });
+    setRaw('history-raw', data);
+    let rows = toPairs(data, HIST_KEY, RATE_VALUE, HIST_WRAP).sort((a, b) => a.key.localeCompare(b.key));
+    const out = $('#history-out');
+    if (!rows.length) { out.innerHTML = '<p class="empty">Для ' + esc(currency) + ' истории нет. Попробуйте другую валюту.</p>'; return; }
+    rows = rows.slice(-days);
+
+    const last = rows[rows.length - 1];
+    const lastTime = Date.parse(last.key);
+    let weekText = '';
+    if (Number.isFinite(lastTime)) {
+      const target = lastTime - 7 * 86400000;
+      const base = rows.filter((r) => Date.parse(r.key) <= target).pop();
+      if (base) weekText = 'За неделю: <strong class="' + (last.value >= base.value ? 'pos' : 'neg') + '">'
+        + fmtPercent((last.value / base.value - 1) * 100) + '</strong> (с ' + esc(base.key) + ').';
+      else weekText = 'Данных меньше недели, изменение за весь период: <strong>' + fmtPercent((last.value / rows[0].value - 1) * 100) + '</strong>.';
+    }
+    const body = rows.map((row, i) => {
+      const prev = i > 0 ? rows[i - 1].value : null;
+      const change = prev ? (row.value / prev - 1) * 100 : null;
+      return '<tr><td>' + esc(row.key) + '</td><td class="num">' + fmtRate(row.value) + '</td><td class="num '
+        + (change === null ? '' : change >= 0 ? 'pos' : 'neg') + '">' + (change === null ? '—' : fmtPercent(change)) + '</td></tr>';
+    }).reverse().join('');
+    out.innerHTML = '<div class="figure">' + fmtRate(last.value) + '<small>' + esc(currency) + ' за 1 USD</small></div>'
+      + '<p class="meta">' + weekText + '</p>' + sparkline(rows.map((r) => r.value))
+      + '<h3>По дням</h3><div class="tablewrap"><table><thead><tr><th>Дата</th><th class="num">Курс</th>'
+      + '<th class="num">К предыдущему дню</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
+
+  /* ---------- кошельки ---------- */
+  async function loadBalances() {
+    const data = await call(state.routes.balance);
+    setRaw('wallets-raw', data);
+    const rows = toPairs(data, BAL_KEY, BAL_VALUE, BAL_WRAP).sort((a, b) => a.key.localeCompare(b.key));
+    $('#wallets-out').innerHTML = rows.length
+      ? '<div class="tablewrap"><table><thead><tr><th>Валюта</th><th class="num">Баланс</th></tr></thead><tbody>'
+        + rows.map((r) => '<tr><td>' + esc(r.key) + '</td><td class="num">' + fmtMoney(r.value) + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<p class="empty">Кошельков пока нет. Пополните баланс ниже, кошелёк создастся сам.</p>';
+  }
+
+  function refreshWalletsGate() {
+    const loggedIn = Boolean(state.token);
+    $('#wallets-gate').hidden = loggedIn;
+    $('#wallets-body').hidden = !loggedIn;
+  }
+
+  /* ---------- вход ---------- */
+  function renderSession() {
+    const box = $('#session');
+    if (state.token) {
+      box.innerHTML = '<span><strong>' + esc(state.user || 'пользователь') + '</strong>' + (state.role ? ' (' + esc(state.role) + ')' : '')
+        + '</span><button class="secondary" type="button" id="logout-btn">Выйти</button>';
+      $('#logout-btn').addEventListener('click', () => { logout(); openTab('account'); });
+    } else {
+      box.innerHTML = '<span>Вы не вошли</span><button class="secondary" type="button" id="signin-btn">Войти</button>';
+      $('#signin-btn').addEventListener('click', () => openTab('account'));
+    }
+    $$('#nav button[data-needs]').forEach((btn) => {
+      btn.hidden = Boolean(state.role) && state.role !== btn.dataset.needs;
+    });
+    $('#account-out').innerHTML = state.token
+      ? '<p>Вы вошли как <strong>' + esc(state.user) + '</strong>' + (state.role ? ', роль ' + esc(state.role) : '') + '.</p>' : '';
+    refreshWalletsGate();
+    $('#login-form').hidden = Boolean(state.token);
+    $('#account-extra').hidden = !state.token;
+  }
+
+  function logout() {
+    state.token = null; state.user = null; state.role = null;
+    storage.clear();
+    renderSession();
+  }
+
+  async function signIn(login, password) {
+    let data;
+    try {
+      data = await call(state.routes.login, { login, password });
+    } catch (error) {
+      if (error.status === 401) throw new ApiError(401, 'Неверный логин или пароль.');
+      throw error;
+    }
+    const token = findDeep(data, /^(access_)?token$/i) || findDeep(data, /token/i);
+    if (!token) throw new ApiError(0, 'Сервер не вернул токен. Ответ: ' + JSON.stringify(data));
+    state.token = token;
+    state.user = findDeep(data, /^(login|username|user)$/i) || login;
+    state.role = findDeep(data, /^role$/i) || null;
+    storage.set({ token: state.token, user: state.user, role: state.role });
+    renderSession();
+    loaders.account();
+  }
+
+  /* ---------- вкладки ---------- */
+  const loaders = {
+    rates: () => run(null, 'rates-error', loadRates),
+    account: () => (state.token ? run(null, 'account-error', loadAccountWallets) : undefined),
+    wallets: () => (state.token ? run(null, 'wallets-error', loadBalances) : undefined),
+  };
+  function openTab(name) {
+    $$('#nav button').forEach((btn) => btn.setAttribute('aria-selected', String(btn.dataset.tab === name)));
+    $$('main > section').forEach((section) => { section.hidden = section.id !== 'tab-' + name; });
+    refreshWalletsGate();
+    if (loaders[name]) loaders[name]();
+  }
+
+  function renderApiTab() {
+    const labels = [
+      ['rates', 'Список курсов'], ['convert', 'Конвертация'], ['history', 'История курса'], ['register', 'Регистрация'],
+      ['login', 'Вход'], ['balance', 'Баланс кошельков'], ['deposit', 'Пополнение'], ['exchange', 'Обмен валюты'],
+    ];
+    $('#api-out').innerHTML = '<div class="tablewrap"><table><thead><tr><th>Действие</th><th>Метод API</th></tr></thead><tbody>'
+      + labels.map(([key, label]) => {
+        const ep = state.routes[key];
+        return '<tr><td>' + esc(label) + '</td><td>' + (ep ? esc(ep.method + ' ' + ep.path) : '<span class="neg">не найден</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="meta">Всего методов на сервере: ' + state.endpoints.length + '.</p>';
+    const convertDate = state.routes.convert && state.routes.convert.params.some((p) => semanticOf(p.name) === 'date');
+    $('#convert-date-wrap').hidden = !convertDate;
+  }
+
+  /* ---------- аккаунт: кошельки и смена логина/пароля ---------- */
+  async function loadAccountWallets() {
+    const data = await call(state.routes.balance);
+    const rows = toPairs(data, BAL_KEY, BAL_VALUE, BAL_WRAP).sort((a, b) => a.key.localeCompare(b.key));
+    $('#account-wallets').innerHTML = rows.length
+      ? '<div class="tablewrap"><table><thead><tr><th>Валюта</th><th class="num">Баланс</th></tr></thead><tbody>'
+        + rows.map((r) => '<tr><td>' + esc(r.key) + '</td><td class="num">' + fmtMoney(r.value) + '</td></tr>').join('')
+        + '</tbody></table></div>'
+      : '<p class="empty">Кошельков пока нет. Пополните баланс на вкладке «Кошельки».</p>';
+  }
+
+  async function postJson(path, data) {
+    let response;
+    try {
+      response = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
+        body: JSON.stringify(data),
+      });
+    } catch (e) {
+      throw new ApiError(0, 'Сервер не отвечает. Проверьте, что запущен uvicorn.');
+    }
+    const text = await response.text();
+    let payload = null;
+    try { payload = text ? JSON.parse(text) : null; } catch (e) { payload = text; }
+    if (!response.ok) {
+      const base = STATUS_TEXT[response.status];
+      const detail = detailText(payload);
+      throw new ApiError(response.status, base ? base + ': ' + detail : 'Ошибка ' + response.status + ': ' + detail);
+    }
+    return payload;
+  }
+
+  /* ---------- запуск ---------- */
+  function bindEvents() {
+    $$('#nav button').forEach((btn) => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
+    $$('[data-goto]').forEach((btn) => btn.addEventListener('click', () => openTab(btn.dataset.goto)));
+
+    ['rates-search', 'rates-threshold', 'rates-sort'].forEach((id) => $('#' + id).addEventListener('input', renderRates));
+    $('#rates-reload').addEventListener('click', () => run($('#rates-reload'), 'rates-error', loadRates));
+
+    bindForm('convert-form', 'convert-error', runConvert);
+    bindForm('history-form', 'history-error', runHistory);
+
+    bindForm('login-form', 'account-error', async () => {
+      showNotice('account-ok', '');
+      await signIn($('#login-name').value.trim(), $('#login-password').value);
+      showNotice('account-ok', 'Вход выполнен.');
+    });
+    $('#register-btn').addEventListener('click', () => run($('#register-btn'), 'account-error', async () => {
+      const login = $('#login-name').value.trim();
+      const password = $('#login-password').value;
+      if (!login || !password) throw new ApiError(0, 'Введите логин и пароль для нового аккаунта.');
+      showNotice('account-ok', '');
+      await call(state.routes.register, { login, password });
+      await signIn(login, password);
+      showNotice('account-ok', 'Аккаунт создан, вход выполнен.');
+    }));
+
+    bindForm('change-login-form', 'login-change-error', async () => {
+      showNotice('login-change-ok', '');
+      const newLogin = $('#new-login').value.trim().toLowerCase();
+      if (!newLogin) throw new ApiError(0, 'Введите новый логин.');
+      const data = await postJson('/me/login', { password: $('#new-login-password').value, new_login: newLogin });
+      state.user = data.login;
+      storage.set({ token: state.token, user: state.user, role: state.role });
+      $('#new-login').value = '';
+      $('#new-login-password').value = '';
+      renderSession();
+      showNotice('login-change-ok', 'Логин изменён на ' + data.login + '.');
+    });
+    bindForm('change-password-form', 'password-change-error', async () => {
+      showNotice('password-change-ok', '');
+      const oldPassword = $('#old-password').value;
+      const newPassword = $('#new-password').value;
+      if (!newPassword) throw new ApiError(0, 'Введите новый пароль.');
+      await postJson('/me/password', { old_password: oldPassword, new_password: newPassword });
+      $('#old-password').value = '';
+      $('#new-password').value = '';
+      showNotice('password-change-ok', 'Пароль изменён.');
+    });
+
+    bindForm('deposit-form', 'wallets-error', async () => {
+      showNotice('wallets-ok', '');
+      const amount = parseAmount($('#deposit-amount').value);
+      if (amount === null) throw new ApiError(0, 'Сумма должна быть положительным числом.');
+      const currency = upper('deposit-currency');
+      const data = await call(state.routes.deposit, { currency, amount });
+      setRaw('wallets-raw', data);
+      await loadBalances();
+      showNotice('wallets-ok', 'Баланс пополнен: ' + fmtMoney(amount) + ' ' + currency + '.');
+    });
+    bindForm('exchange-form', 'wallets-error', async () => {
+      showNotice('wallets-ok', '');
+      const amount = parseAmount($('#exchange-amount').value);
+      if (amount === null) throw new ApiError(0, 'Сумма должна быть положительным числом.');
+      const from = upper('exchange-from');
+      const to = upper('exchange-to');
+      const data = await call(state.routes.exchange, { from, to, amount });
+      await loadBalances();
+      setRaw('wallets-raw', data);
+      showNotice('wallets-ok', 'Обмен выполнен: ' + fmtMoney(amount) + ' ' + from + ' в ' + to + '.');
+    });
+  }
+
+  async function start() {
+    bindEvents();
+    const saved = storage.get();
+    if (saved && saved.token) { state.token = saved.token; state.user = saved.user; state.role = saved.role; }
+    renderSession();
+    try {
+      await loadSpec();
+      resolveRoutes();
+      renderApiTab();
+    } catch (error) {
+      const box = $('#boot-error');
+      box.textContent = 'Не удалось прочитать список методов сервера. Запущен ли uvicorn? ' + error.message;
+      box.hidden = false;
+    }
+    openTab('rates');
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

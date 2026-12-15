@@ -1,5 +1,6 @@
-from app.db.connection import fetch_all, execute
+from psycopg2 import errors as pg_errors
 
+from app.db.connection import fetch_all, get_connection, execute
 
 def find_user_by_login(login):
     rows = fetch_all(
@@ -35,3 +36,26 @@ def get_audit_log(limit):
         "ORDER BY a.created_at DESC LIMIT %s",
         (limit,),
     )
+
+
+def update_login(user_id, new_login):
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute("UPDATE users SET login = %s WHERE id = %s", (new_login, user_id))
+        return True
+    except pg_errors.UniqueViolation:
+        return False
+    finally:
+        conn.close()
+
+
+def update_password_hash(user_id, password_hash):
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute("UPDATE users SET password_hash = %s WHERE id = %s", (password_hash, user_id))
+    finally:
+        conn.close()
