@@ -1,12 +1,11 @@
 import json
 import math
-from app.repositories.carts import save_cart
 from app.services.conversion import convert, total
 from app.services.permissions import cant, USE_WALLETS
 from app.repositories.wallets import get_balance, exchange, deposit
 from app.clients.ai_client import ask_ai
 from app.exceptions import AiError
-
+from app.repositories.carts import save_cart, get_user_carts, get_user_cart, get_cart_items, get_marketplaces
 
 
 def exchange_money(user, from_code, to_code, amount, rates):
@@ -29,6 +28,19 @@ def create_cart(user, items, target_code, rates):
     return ready, cart_total
 
 
+
+def load_carts(user):
+    cant(user, USE_WALLETS)
+    return get_user_carts(user["id"])
+
+
+def load_cart(user, cart_id):
+    # Возвращает (шапка, позиции) или None, если корзины нет или она чужая
+    cant(user, USE_WALLETS)
+    header = get_user_cart(cart_id, user["id"])
+    if header is None:
+        return None
+    return header, get_cart_items(cart_id, user["id"])
 def check_budget(user, cart_total, target_code, rates):
     #скок у пользователя денег во всех кошельках в валюте корзины
     #и скок останется после покупки есл отрицательное число не хватает
@@ -88,4 +100,9 @@ def load_balances(user):
 def deposit_money(user, code, amount):
     cant(user, USE_WALLETS)
     deposit(user["id"], code, amount)
+
+
+def load_marketplaces(user):
+    cant(user, USE_WALLETS)
+    return get_marketplaces()
 

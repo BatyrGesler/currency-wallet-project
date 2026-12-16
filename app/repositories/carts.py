@@ -46,3 +46,30 @@ def save_cart(user_id, target_code, cart_total, items):
         raise DatabaseError(f"Cannot save cart: {error}")
     finally:
         conn.close()
+
+
+
+def get_user_carts(user_id):
+    return fetch_all(
+        "SELECT id, target_currency, total FROM carts WHERE user_id = %s ORDER BY id DESC",
+        (user_id,),
+    )
+
+
+def get_user_cart(cart_id, user_id):
+    rows = fetch_all(
+        "SELECT id, target_currency, total FROM carts WHERE id = %s AND user_id = %s",
+        (cart_id, user_id),
+    )
+    return rows[0] if rows else None
+
+
+def get_cart_items(cart_id, user_id):
+    return fetch_all(
+        "SELECT i.name, m.name, i.currency_code, i.amount, i.converted "
+        "FROM cart_items i "
+        "JOIN marketplaces m ON m.id = i.marketplace_id "
+        "JOIN carts c ON c.id = i.cart_id "
+        "WHERE i.cart_id = %s AND c.user_id = %s ORDER BY i.id",
+        (cart_id, user_id),
+    )

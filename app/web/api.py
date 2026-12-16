@@ -8,12 +8,20 @@ from datetime import date
 from pathlib import Path
 from fastapi.responses import HTMLResponse
 
-
-from app.exceptions import AppError, PermissionDeniedError
-from app.services.auth import authenticate, register_user, change_login, change_user_password
+from app.exceptions import AiError, AppError, PermissionDeniedError
+from app.services.auth import authenticate, register_user, change_login, change_user_password, load_audit_log
 from app.services.conversion import convert
 from app.services.rates import load_rate_history, load_saved_rates, load_rates_on_date, load_currency_names
-from app.services.wallets_cart import deposit_money, exchange_money, load_balances
+from app.services.wallets_cart import (
+    deposit_money, exchange_money, load_balances,
+    load_carts, load_cart, load_marketplaces, create_cart, check_budget, parse_cart_text,
+)
+from app.services.reports import (
+    load_all_operations, load_top_users, load_spending, load_rate_stats, load_my_operations,
+)
+
+
+
 
 
 
@@ -51,6 +59,24 @@ class ChangeLoginRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     old_password: str
     new_password: str
+
+
+class CartItemIn(BaseModel):
+    marketplace_id: int
+    name: str
+    amount: float
+    currency: str
+
+
+class CartRequest(BaseModel):
+    target: str
+    items: list[CartItemIn]
+
+
+class CartTextRequest(BaseModel):
+    text: str
+
+
 
 def check_amount(amount):
     amount = round(amount, 2)
@@ -131,7 +157,7 @@ def change_my_password(data: ChangePasswordRequest, user: dict = Depends(current
         raise HTTPException(status_code=400, detail=str(error))
     return {"detail": "Password changed"}
 
-
+# -------------------- осн функции -----------------------------
 @app.get("/rates")
 def get_rates():
     rate_date, rates = load_saved_rates()
@@ -177,6 +203,7 @@ def get_history(code: str, days: int = 7):
         raise HTTPException(status_code=404, detail=f"History for {code} not found")
     return {"code": code, "base": "USD", "history": [{"date": d, "rate": r} for d, r in reversed(rows)]}
 
+# --------------------- кошлеьки --------------------
 @app.get("/wallets")
 def get_wallets(user: dict = Depends(current_user)):
     return [{"currency": code, "balance": float(balance)} for code, balance in load_balances(user)]
@@ -207,3 +234,131 @@ def exchange_wallets(data: ExchangeRequest, user: dict = Depends(current_user)):
     return {"from": from_code, "to": to_code, "amount": amount, "result": result}
 
 
+
+
+# ----------------------- корзина --------------------------------------
+
+@app.post("/cart/parse")
+def parse_cart(data: CartTextRequest, user: dict = Depends(current_user)):
+    # Разбирает текст через нейросеть, ничего не сохраняет
+    marketplaces = load_marketplaces(user)
+    _, rates = load_saved_rates()
+    try:
+        items, skipped = parse_cart_text(data.text, rates, marketplaces)
+    except AiError as error:
+        raise HTTPException(status_code=503, detail=str(error))
+    return {"items": items, "skipped": skipped}
+
+
+@app.post("/cart", status_code=201)
+def create_my_cart(data: CartRequest, user: dict = Depends(current_user)):
+    _, rates = load_saved_rates()
+    target = data.target.upper()
+    check_codes(rates, target)
+
+    known = {market_id: name for market_id, name, _ in load_marketplaces(user)}
+    if not data.items:
+        raise HTTPException(status_code=400, detail="Cart is empty")
+
+    items = []
+    for item in data.items:
+        if item.marketplace_id not in known:
+            raise HTTPException(status_code=400, detail=f"Unknown marketplace: {item.marketplace_id}")
+        name = item.name.strip()
+        if not name:
+            raise HTTPException(status_code=400, detail="Item name must not be empty")
+        currency = item.currency.upper()
+        check_codes(rates, currency)
+        items.append({
+            "marketplace_id": item.marketplace_id,
+            "marketplace": known[item.marketplace_id],
+            "name": name,
+            "amount": check_amount(item.amount),
+            "currency": currency,
+        })
+
+    ready, cart_total = create_cart(user, items, target, rates)
+    money, left = check_budget(user, cart_total, target, rates)
+    return {
+        "target": target,
+        "total": cart_total,
+        "items": ready,
+        "wallets_total": money,
+        "left": left,
+    }
+
+
+@app.get("/carts")
+def get_my_carts(user: dict = Depends(current_user)):
+    return [
+        {"id": cart_id, "target": target, "total": float(cart_total)}
+        for cart_id, target, cart_total in load_carts(user)
+    ]
+
+
+@app.get("/carts/{cart_id}")
+def get_my_cart(cart_id: int, user: dict = Depends(current_user)):
+    result = load_cart(user, cart_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Cart not found")
+    header, items = result
+    found_id, target, cart_total = header
+    return {
+        "id": found_id,
+        "target": target,
+        "total": float(cart_total),
+        "items": [
+            {"name": name, "marketplace": market, "currency": currency,
+             "amount": float(amount), "converted": float(converted)}
+            for name, market, currency, amount, converted in items
+        ],
+    }
+
+
+# ---------- свои операции ----------
+
+@app.get("/operations")
+def get_my_operations(user: dict = Depends(current_user)):
+    return [
+        {"from": from_code, "to": to_code, "amount": float(amount), "rate": float(rate)}
+        for from_code, to_code, amount, rate in load_my_operations(user)
+    ]
+
+
+# ---------- админ и аналитик ----------
+
+@app.get("/admin/operations")
+def get_all_operations_view(user: dict = Depends(current_user)):
+    return [
+        {"login": login, "from": from_code, "to": to_code, "amount": float(amount), "rate": float(rate)}
+        for login, from_code, to_code, amount, rate in load_all_operations(user)
+    ]
+
+
+@app.get("/admin/audit")
+def get_audit_view(user: dict = Depends(current_user)):
+    return [
+        {"time": str(created)[:19], "login": login or "-", "action": action, "table": table}
+        for created, login, action, table in load_audit_log(user)
+    ]
+
+
+@app.get("/admin/top-users")
+def get_top_users_view(user: dict = Depends(current_user)):
+    return [{"login": login, "count": int(count)} for login, count in load_top_users(user)]
+
+
+@app.get("/admin/spending")
+def get_spending_view(user: dict = Depends(current_user)):
+    return [
+        {"marketplace": name, "currency": currency, "spent": float(spent)}
+        for name, currency, spent in load_spending(user)
+    ]
+
+
+@app.get("/stats/rate")
+def get_rate_stats_view(code: str, user: dict = Depends(current_user)):
+    stats = load_rate_stats(user, code.upper())
+    if stats is None:
+        raise HTTPException(status_code=404, detail="Not enough data for this currency")
+    return stats

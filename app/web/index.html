@@ -96,6 +96,8 @@
   .empty { color: var(--muted); padding: 1rem 0; }
 
   .tablewrap { max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  .grow { flex: 1 1 18rem; }
+  textarea { width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .6rem; resize: vertical; }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: left; }
   thead th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 600; }
@@ -109,7 +111,10 @@
   .figure small { font-size: 1.1rem; font-weight: 500; color: var(--muted); margin-left: .25rem; }
   .lines { margin: .75rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
   .lines li { padding: .25rem 0; border-bottom: 1px solid var(--line); }
-  .spark { width: 100%; height: 7rem; color: var(--accent); margin-top: .75rem; }
+  .spark-wrap { position: relative; margin-top: .75rem; }
+  .spark { display: block; width: 100%; height: 7rem; color: var(--accent); }
+  .spark-dot { position: absolute; width: .6rem; height: .6rem; margin: -.3rem 0 0 -.3rem; border-radius: 50%; background: var(--accent); pointer-events: none; }
+  .spark-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .3rem .55rem; font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 
   details { margin-top: 1rem; font-size: .85rem; color: var(--muted); }
   details pre { margin: .5rem 0 0; padding: .75rem; background: var(--bg); border-radius: var(--radius); overflow: auto; max-height: 14rem; color: var(--ink); }
@@ -136,6 +141,9 @@
     <button type="button" data-tab="history">История курса</button>
     <button type="button" data-tab="wallets" data-needs="client">Кошельки</button>
     <button type="button" data-tab="account">Аккаунт</button>
+    <button type="button" data-tab="cart" data-needs="client">Корзина</button>
+    <button type="button" data-tab="operations">Мои операции</button>
+    <button type="button" data-tab="manage" data-needs="admin,analyst">Управление</button>
     <button type="button" data-tab="api">API</button>
   </nav>
 
@@ -254,6 +262,85 @@
           <label>Новый пароль <input id="new-password" type="password" autocomplete="new-password" required></label>
           <button class="primary" type="submit">Сменить пароль</button>
         </form>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-cart" hidden>
+      <h2>Корзина</h2>
+      <p class="hint">Соберите покупки с маркетплейсов. Сумма пересчитается в выбранную валюту по курсам из базы и сравнится с балансом кошельков.</p>
+      <p class="error" id="cart-error" role="alert" hidden></p>
+      <p class="notice" id="cart-ok" role="status" hidden></p>
+      <div id="cart-gate" hidden>
+        <p class="empty">Корзина доступна клиентам. Войдите под клиентским аккаунтом.</p>
+        <button class="primary" type="button" data-goto="account">Войти</button>
+      </div>
+      <div id="cart-body" hidden>
+        <label>Валюта корзины <input id="cart-target" list="codes" value="KZT" required></label>
+
+        <h3>Добавить текстом (AI)</h3>
+        <form class="controls" id="cart-parse-form">
+          <label class="grow">Опишите покупки <textarea id="cart-text" rows="2" placeholder="мышка 25 USD Amazon, кружка 3000 KZT OLX"></textarea></label>
+          <button class="secondary" type="submit">Разобрать</button>
+        </form>
+
+        <h3>Добавить вручную</h3>
+        <form class="controls" id="cart-manual-form">
+          <label>Маркетплейс <select id="cart-market"></select></label>
+          <label>Товар <input id="cart-name" required></label>
+          <label>Цена <input id="cart-price" type="text" inputmode="decimal" required></label>
+          <label>Валюта <input id="cart-currency" list="codes" required></label>
+          <button class="secondary" type="submit">Добавить</button>
+        </form>
+
+        <h3>Черновик</h3>
+        <div id="cart-items"></div>
+        <div class="controls"><button class="primary" id="cart-save-btn" type="button">Рассчитать и сохранить</button></div>
+        <div id="cart-result"></div>
+
+        <h3>Мои корзины</h3>
+        <div id="carts-out"></div>
+        <div id="cart-detail"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-operations" hidden>
+      <h2>Мои операции</h2>
+      <p class="hint">Обмены кошельков, сохранённые за вашим аккаунтом (последние 20).</p>
+      <p class="error" id="ops-error" role="alert" hidden></p>
+      <div id="ops-gate" hidden>
+        <p class="empty">Войдите, чтобы увидеть свои операции.</p>
+        <button class="primary" type="button" data-goto="account">Войти</button>
+      </div>
+      <div id="ops-body" hidden><div id="ops-out"></div></div>
+    </section>
+
+    <section class="panel" id="tab-manage" hidden>
+      <h2>Управление и аналитика</h2>
+      <p class="hint">Раздел для администратора и аналитика.</p>
+      <p class="error" id="manage-error" role="alert" hidden></p>
+      <div id="manage-gate" hidden>
+        <p class="empty">Раздел доступен администратору и аналитику.</p>
+      </div>
+      <div id="manage-body" hidden>
+        <h3>Статистика курса</h3>
+        <form class="controls" id="stats-form">
+          <label>Валюта <input id="stats-code" list="codes" value="KZT" required></label>
+          <button class="primary" type="submit">Показать</button>
+        </form>
+        <div id="stats-out"></div>
+
+        <h3>Топ пользователей</h3>
+        <div id="top-out"></div>
+
+        <h3>Траты по маркетплейсам</h3>
+        <div id="spend-out"></div>
+
+        <div id="admin-only" hidden>
+          <h3>Журнал действий</h3>
+          <div id="audit-out"></div>
+          <h3>Все операции</h3>
+          <div id="allops-out"></div>
+        </div>
       </div>
     </section>
 
@@ -653,16 +740,59 @@
   }
 
   /* ---------- история ---------- */
-  function sparkline(points) {
-    if (points.length < 2) return '';
+  function sparkline(rows) {
+    if (rows.length < 2) return '';
     const w = 600; const h = 120; const pad = 6;
-    const min = Math.min(...points); const max = Math.max(...points);
+    const values = rows.map((r) => r.value);
+    const min = Math.min(...values); const max = Math.max(...values);
     const span = max - min || 1;
-    const coords = points.map((v, i) => (pad + i * (w - 2 * pad) / (points.length - 1)).toFixed(1) + ','
-      + (h - pad - (v - min) / span * (h - 2 * pad)).toFixed(1)).join(' ');
-    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="График курса">'
-      + '<polyline points="' + coords + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    const points = rows.map((r, i) => ({
+      d: r.key,
+      v: r.value,
+      x: +((pad + i * (w - 2 * pad) / (rows.length - 1)) / w * 100).toFixed(2),
+      y: +((h - pad - (r.value - min) / span * (h - 2 * pad)) / h * 100).toFixed(2),
+    }));
+    const coords = points.map((p) => (p.x * w / 100).toFixed(1) + ',' + (p.y * h / 100).toFixed(1)).join(' ');
+    return '<div class="spark-wrap" data-points="' + esc(JSON.stringify(points)) + '">'
+      + '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="График курса">'
+      + '<polyline points="' + coords + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'
+      + '<span class="spark-dot" hidden></span><div class="spark-tip" hidden></div></div>';
   }
+
+  /* подсказка на графике: ближайшая точка к курсору, дата и курс */
+  function showSparkTip(wrap, clientX) {
+    const points = JSON.parse(wrap.dataset.points || '[]');
+    if (points.length < 2) return;
+    const rect = wrap.getBoundingClientRect();
+    const share = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const point = points[Math.round(share * (points.length - 1))];
+    const dot = wrap.querySelector('.spark-dot');
+    const tip = wrap.querySelector('.spark-tip');
+    const shift = point.x < 12 ? '0' : point.x > 88 ? '-100%' : '-50%';
+
+    dot.style.left = point.x + '%';
+    dot.style.top = point.y + '%';
+    dot.hidden = false;
+    tip.style.left = point.x + '%';
+    tip.style.top = point.y + '%';
+    tip.style.transform = 'translate(' + shift + ', calc(-100% - 10px))';
+    tip.innerHTML = '<strong>' + esc(point.d) + '</strong> &middot; ' + fmtRate(point.v);
+    tip.hidden = false;
+  }
+
+  function hideSparkTip(wrap) {
+    wrap.querySelector('.spark-dot').hidden = true;
+    wrap.querySelector('.spark-tip').hidden = true;
+  }
+
+  document.addEventListener('pointermove', (event) => {
+    const wrap = event.target.closest && event.target.closest('.spark-wrap');
+    if (wrap) showSparkTip(wrap, event.clientX);
+  });
+  document.addEventListener('pointerout', (event) => {
+    const wrap = event.target.closest && event.target.closest('.spark-wrap');
+    if (wrap && !wrap.contains(event.relatedTarget)) hideSparkTip(wrap);
+  });
 
   async function runHistory() {
     const currency = upper('history-code');
@@ -694,7 +824,7 @@
         + (change === null ? '' : change >= 0 ? 'pos' : 'neg') + '">' + (change === null ? '—' : fmtPercent(change)) + '</td></tr>';
     }).reverse().join('');
     out.innerHTML = '<div class="figure">' + fmtRate(last.value) + '<small>' + esc(currency) + ' за 1 USD</small></div>'
-      + '<p class="meta">' + weekText + '</p>' + sparkline(rows.map((r) => r.value))
+      + '<p class="meta">' + weekText + '</p>' + sparkline(rows)
       + '<h3>По дням</h3><div class="tablewrap"><table><thead><tr><th>Дата</th><th class="num">Курс</th>'
       + '<th class="num">К предыдущему дню</th></tr></thead><tbody>' + body + '</tbody></table></div>';
   }
@@ -728,13 +858,20 @@
       $('#signin-btn').addEventListener('click', () => openTab('account'));
     }
     $$('#nav button[data-needs]').forEach((btn) => {
-      btn.hidden = Boolean(state.role) && state.role !== btn.dataset.needs;
+      btn.hidden = Boolean(state.role) && !btn.dataset.needs.split(',').includes(state.role);
     });
     $('#account-out').innerHTML = state.token
       ? '<p>Вы вошли как <strong>' + esc(state.user) + '</strong>' + (state.role ? ', роль ' + esc(state.role) : '') + '.</p>' : '';
     refreshWalletsGate();
     $('#login-form').hidden = Boolean(state.token);
     $('#account-extra').hidden = !state.token;
+    $('#cart-gate').hidden = hasRole(['client']);
+    $('#cart-body').hidden = !hasRole(['client']);
+    $('#ops-gate').hidden = Boolean(state.token);
+    $('#ops-body').hidden = !state.token;
+    $('#manage-gate').hidden = hasRole(['admin', 'analyst']);
+    $('#manage-body').hidden = !hasRole(['admin', 'analyst']);
+    $('#admin-only').hidden = state.role !== 'admin';
   }
 
   function logout() {
@@ -766,6 +903,9 @@
     rates: () => run(null, 'rates-error', loadRates),
     account: () => (state.token ? run(null, 'account-error', loadAccountWallets) : undefined),
     wallets: () => (state.token ? run(null, 'wallets-error', loadBalances) : undefined),
+    cart: () => (hasRole(['client']) ? run(null, 'cart-error', async () => { await loadMarketplaces(); await loadCarts(); }) : undefined),
+    operations: () => (state.token ? run(null, 'ops-error', loadOperations) : undefined),
+    manage: () => (hasRole(['admin', 'analyst']) ? run(null, 'manage-error', loadManage) : undefined),
   };
   function openTab(name) {
     $$('#nav button').forEach((btn) => btn.setAttribute('aria-selected', String(btn.dataset.tab === name)));
@@ -821,6 +961,110 @@
     return payload;
   }
 
+  /* ---------- общие запросы с токеном ---------- */
+  const hasRole = (roles) => Boolean(state.token) && roles.includes(state.role);
+
+  async function fetchJson(method, path, body) {
+    let response;
+    try {
+      response = await fetch(path, {
+        method,
+        headers: Object.assign({ Authorization: 'Bearer ' + state.token }, body ? { 'Content-Type': 'application/json' } : {}),
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (e) {
+      throw new ApiError(0, 'Сервер не отвечает. Проверьте, что запущен uvicorn.');
+    }
+    const text = await response.text();
+    let payload = null;
+    try { payload = text ? JSON.parse(text) : null; } catch (e) { payload = text; }
+    if (!response.ok) {
+      const base = STATUS_TEXT[response.status];
+      const detail = detailText(payload);
+      throw new ApiError(response.status, base ? base + ': ' + detail : 'Ошибка ' + response.status + ': ' + detail);
+    }
+    return payload;
+  }
+
+  const table = (headers, rowsHtml) => '<div class="tablewrap"><table><thead><tr>'
+    + headers.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rowsHtml.join('') + '</tbody></table></div>';
+
+  /* ---------- корзина ---------- */
+  let cartDraft = [];
+
+  function renderCartDraft() {
+    const box = $('#cart-items');
+    if (!cartDraft.length) { box.innerHTML = '<p class="empty">Позиций пока нет.</p>'; return; }
+    box.innerHTML = table(['Маркетплейс', 'Товар', 'Сумма', ''], cartDraft.map((item, i) =>
+      '<tr><td>' + esc(item.marketplace) + '</td><td>' + esc(item.name) + '</td><td class="num">'
+      + fmtMoney(item.amount) + ' ' + esc(item.currency) + '</td><td><button class="secondary" type="button" data-remove="' + i + '">Убрать</button></td></tr>'
+    ));
+  }
+
+  async function loadMarketplaces() {
+    const rows = await fetchJson('GET', '/marketplaces');
+    if (!rows.length) throw new ApiError(0, 'Список маркетплейсов пуст. Проверьте таблицу marketplaces в базе.');
+    $('#cart-market').innerHTML = rows.map((m) =>
+      '<option value="' + m.id + '" data-currency="' + esc(m.currency) + '" data-name="' + esc(m.name) + '">'
+      + esc(m.name) + ' (' + esc(m.currency) + ')</option>').join('');
+    const first = $('#cart-market').selectedOptions[0];
+    if (first) $('#cart-currency').value = first.dataset.currency;
+  }
+
+  async function loadCarts() {
+    const rows = await fetchJson('GET', '/carts');
+    $('#carts-out').innerHTML = rows.length
+      ? table(['№', 'Валюта', 'Итог', ''], rows.map((c) =>
+          '<tr><td>' + c.id + '</td><td>' + esc(c.target) + '</td><td class="num">' + fmtMoney(c.total)
+          + '</td><td><button class="secondary" type="button" data-cart="' + c.id + '">Открыть</button></td></tr>'))
+      : '<p class="empty">Корзин пока нет.</p>';
+  }
+
+  async function showCart(id) {
+    const cart = await fetchJson('GET', '/carts/' + Number(id));
+    $('#cart-detail').innerHTML = '<h3>Корзина №' + cart.id + ' (' + esc(cart.target) + ')</h3>'
+      + table(['Товар', 'Маркетплейс', 'Сумма', 'В валюте корзины'], cart.items.map((i) =>
+          '<tr><td>' + esc(i.name) + '</td><td>' + esc(i.marketplace) + '</td><td class="num">'
+          + fmtMoney(i.amount) + ' ' + esc(i.currency) + '</td><td class="num">' + fmtMoney(i.converted) + '</td></tr>'))
+      + '<p>Итого: <strong>' + fmtMoney(cart.total) + ' ' + esc(cart.target) + '</strong></p>';
+  }
+
+  /* ---------- свои операции ---------- */
+  async function loadOperations() {
+    const rows = await fetchJson('GET', '/operations');
+    $('#ops-out').innerHTML = rows.length
+      ? table(['Из', 'В', 'Сумма', 'Курс'], rows.map((o) =>
+          '<tr><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td class="num">' + fmtMoney(o.amount)
+          + '</td><td class="num">' + fmtRate(o.rate) + '</td></tr>'))
+      : '<p class="empty">Операций пока нет.</p>';
+  }
+
+  /* ---------- управление и аналитика ---------- */
+  async function loadManage() {
+    const [top, spend] = await Promise.all([fetchJson('GET', '/admin/top-users'), fetchJson('GET', '/admin/spending')]);
+    $('#top-out').innerHTML = top.length
+      ? table(['Место', 'Логин', 'Операций'], top.map((u, i) =>
+          '<tr><td>' + (i + 1) + '</td><td>' + esc(u.login) + '</td><td class="num">' + u.count + '</td></tr>'))
+      : '<p class="empty">Операций пока нет.</p>';
+    $('#spend-out').innerHTML = spend.length
+      ? table(['Маркетплейс', 'Потрачено'], spend.map((s) =>
+          '<tr><td>' + esc(s.marketplace) + '</td><td class="num">' + fmtMoney(s.spent) + ' ' + esc(s.currency) + '</td></tr>'))
+      : '<p class="empty">Покупок пока нет.</p>';
+
+    if (state.role === 'admin') {
+      const [audit, ops] = await Promise.all([fetchJson('GET', '/admin/audit'), fetchJson('GET', '/admin/operations')]);
+      $('#audit-out').innerHTML = audit.length
+        ? table(['Время', 'Пользователь', 'Действие', 'Таблица'], audit.map((a) =>
+            '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.login) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.table) + '</td></tr>'))
+        : '<p class="empty">Журнал пуст.</p>';
+      $('#allops-out').innerHTML = ops.length
+        ? table(['Логин', 'Из', 'В', 'Сумма', 'Курс'], ops.map((o) =>
+            '<tr><td>' + esc(o.login) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td class="num">'
+            + fmtMoney(o.amount) + '</td><td class="num">' + fmtRate(o.rate) + '</td></tr>'))
+        : '<p class="empty">Операций пока нет.</p>';
+    }
+  }
+
   /* ---------- запуск ---------- */
   function bindEvents() {
     $$('#nav button').forEach((btn) => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
@@ -868,6 +1112,87 @@
       $('#old-password').value = '';
       $('#new-password').value = '';
       showNotice('password-change-ok', 'Пароль изменён.');
+    });
+
+    $('#cart-market').addEventListener('change', () => {
+      const option = $('#cart-market').selectedOptions[0];
+      if (option) $('#cart-currency').value = option.dataset.currency;
+    });
+    $('#cart-items').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-remove]');
+      if (!btn) return;
+      cartDraft.splice(Number(btn.dataset.remove), 1);
+      renderCartDraft();
+    });
+    $('#carts-out').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-cart]');
+      if (btn) run(btn, 'cart-error', () => showCart(btn.dataset.cart));
+    });
+
+    bindForm('cart-parse-form', 'cart-error', async () => {
+      showNotice('cart-ok', '');
+      const text = $('#cart-text').value.trim();
+      if (!text) throw new ApiError(0, 'Опишите покупки текстом.');
+      const data = await fetchJson('POST', '/cart/parse', { text });
+      if (!data.items.length) {
+        throw new ApiError(0, 'Ничего не распознано. Укажите в описании цену, валюту и маркетплейс, например: батарейка 1200 KZT OLX.'
+          + (data.skipped.length ? ' Не распознано: ' + data.skipped.join('; ') : ''));
+      }
+      cartDraft = cartDraft.concat(data.items);
+      renderCartDraft();
+      showNotice('cart-ok', data.skipped.length
+        ? 'Не распознано: ' + data.skipped.join('; ') + '. Проверьте и сохраните.'
+        : 'Позиции добавлены в черновик. Проверьте и сохраните.');
+    });
+
+    bindForm('cart-manual-form', 'cart-error', async () => {
+      showNotice('cart-ok', '');
+      const option = $('#cart-market').selectedOptions[0];
+      if (!option) throw new ApiError(0, 'Сначала выберите маркетплейс.');
+      const name = $('#cart-name').value.trim();
+      if (!name) throw new ApiError(0, 'Введите название товара.');
+      const amount = parseAmount($('#cart-price').value);
+      if (amount === null) throw new ApiError(0, 'Цена должна быть положительным числом.');
+      const currency = upper('cart-currency');
+      if (!currency) throw new ApiError(0, 'Укажите валюту цены.');
+      cartDraft.push({ marketplace_id: Number(option.value), marketplace: option.dataset.name, name, amount, currency });
+      renderCartDraft();
+      $('#cart-name').value = '';
+      $('#cart-price').value = '';
+    });
+
+    $('#cart-save-btn').addEventListener('click', () => run($('#cart-save-btn'), 'cart-error', async () => {
+      showNotice('cart-ok', '');
+      if (!cartDraft.length) throw new ApiError(0, 'Корзина пуста: добавьте позиции.');
+      const target = upper('cart-target');
+      if (!target) throw new ApiError(0, 'Укажите валюту корзины.');
+      const data = await fetchJson('POST', '/cart', {
+        target,
+        items: cartDraft.map((i) => ({ marketplace_id: i.marketplace_id, name: i.name, amount: i.amount, currency: i.currency })),
+      });
+      cartDraft = [];
+      renderCartDraft();
+      const verdict = data.left >= 0
+        ? 'Хватает денег: останется ' + fmtMoney(data.left) + ' ' + esc(data.target) + '.'
+        : 'Не хватает ' + fmtMoney(-data.left) + ' ' + esc(data.target) + '. В кошельках: ' + fmtMoney(data.wallets_total) + ' ' + esc(data.target) + '.';
+      $('#cart-result').innerHTML = '<p>Итог: <strong>' + fmtMoney(data.total) + ' ' + esc(data.target) + '</strong>.</p>'
+        + table(['Товар', 'Сумма', 'В валюте корзины'], data.items.map((i) =>
+            '<tr><td>' + esc(i.name) + '</td><td class="num">' + fmtMoney(i.amount) + ' ' + esc(i.currency)
+            + '</td><td class="num">' + fmtMoney(i.converted) + ' ' + esc(data.target) + '</td></tr>'))
+        + '<p>' + verdict + '</p>';
+      showNotice('cart-ok', 'Корзина сохранена.');
+      await loadCarts();
+    }));
+
+    bindForm('stats-form', 'manage-error', async () => {
+      const code = upper('stats-code');
+      if (!code) throw new ApiError(0, 'Укажите код валюты.');
+      const s = await fetchJson('GET', '/stats/rate?code=' + encodeURIComponent(code));
+      $('#stats-out').innerHTML = '<p>Средний за 7 записей: <strong>' + fmtRate(s.avg7) + '</strong>. Средний за '
+        + s.count + ' записей: <strong>' + fmtRate(s.avg_all) + '</strong>.</p>'
+        + '<p>За неделю: <strong>' + fmtPercent(s.week_change) + '</strong></p>'
+        + table(['Дата', 'Курс к USD'], s.last7.map(([day, rate]) =>
+            '<tr><td>' + esc(day) + '</td><td class="num">' + fmtRate(rate) + '</td></tr>'));
     });
 
     bindForm('deposit-form', 'wallets-error', async () => {
