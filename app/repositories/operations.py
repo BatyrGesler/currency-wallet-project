@@ -28,3 +28,12 @@ def get_top_users(limit=5):
         "GROUP BY u.login ORDER BY total DESC, u.login LIMIT %s",
         (limit,),
     )
+
+
+
+def get_top_currencies(limit=5):
+    return fetch_all(
+        "SELECT from_currency, count(*) AS total FROM operations "
+        "GROUP BY from_currency ORDER BY total DESC, from_currency LIMIT %s",
+        (limit,),
+    )

@@ -2,7 +2,7 @@ from app.repositories.carts import get_spending_by_marketplace
 from app.repositories.rates import get_history
 from app.services.conversion import total
 from app.services.permissions import cant, VIEW_AUDIT, VIEW_STATS
-from app.repositories.operations import get_all_operations, get_top_users, get_user_operations
+from app.repositories.operations import get_all_operations, get_top_users, get_user_operations, get_top_currencies
 
 def load_all_operations(user):
     cant(user, VIEW_AUDIT)
@@ -40,3 +40,9 @@ def load_rate_stats(user, code):
 
 def load_my_operations(user):
     return get_user_operations(user["id"])
+
+
+
+def load_top_currencies(user, limit=5):
+    cant(user, VIEW_STATS)
+    return get_top_currencies(limit)

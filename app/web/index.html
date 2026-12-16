@@ -337,6 +337,9 @@
         <h3>Траты по маркетплейсам</h3>
         <div id="spend-out"></div>
 
+        <h3>Популярные валюты (что переводят чаще всего)</h3>
+        <div id="cur-out"></div>
+
         <div id="admin-only" hidden>
           <h3>Журнал действий</h3>
           <div id="audit-out"></div>
@@ -1044,7 +1047,11 @@
 
   /* ---------- управление и аналитика ---------- */
   async function loadManage() {
-    const [top, spend] = await Promise.all([fetchJson('GET', '/admin/top-users'), fetchJson('GET', '/admin/spending')]);
+    const [top, spend, cur] = await Promise.all([
+      fetchJson('GET', '/admin/top-users'),
+      fetchJson('GET', '/admin/spending'),
+      fetchJson('GET', '/admin/top-currencies'),
+    ]);
     $('#top-out').innerHTML = top.length
       ? table(['Место', 'Логин', '>Операций'], top.map((u, i) =>
           '<tr><td>' + (i + 1) + '</td><td>' + esc(u.login) + '</td><td class="num">' + u.count + '</td></tr>'))
@@ -1053,6 +1060,10 @@
       ? table(['Маркетплейс', '>Потрачено'], spend.map((s) =>
           '<tr><td>' + esc(s.marketplace) + '</td><td class="num">' + fmtMoney(s.spent) + ' ' + esc(s.currency) + '</td></tr>'))
       : '<p class="empty">Покупок пока нет.</p>';
+
+    $('#cur-out').innerHTML = cur.length
+      ? table(['Валюта', '>Переводов'], cur.map((c) => '<tr><td>' + esc(c.code) + '</td><td class="num">' + c.count + '</td></tr>'))
+      : '<p class="empty">Операций пока нет.</p>';
 
     if (state.role === 'admin') {
       const [audit, ops] = await Promise.all([fetchJson('GET', '/admin/audit'), fetchJson('GET', '/admin/operations')]);

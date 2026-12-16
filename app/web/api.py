@@ -17,7 +17,7 @@ from app.services.wallets_cart import (
     load_carts, load_cart, load_marketplaces, create_cart, check_budget, parse_cart_text,
 )
 from app.services.reports import (
-    load_all_operations, load_top_users, load_spending, load_rate_stats, load_my_operations,
+    load_all_operations, load_top_users, load_spending, load_rate_stats, load_my_operations, load_top_currencies
 )
 
 
@@ -369,3 +369,9 @@ def get_rate_stats_view(code: str, user: dict = Depends(current_user)):
     if stats is None:
         raise HTTPException(status_code=404, detail="Not enough data for this currency")
     return stats
+
+
+
+@app.get("/admin/top-currencies")
+def get_top_currencies_view(user: dict = Depends(current_user)):
+    return [{"code": code, "count": int(count)} for code, count in load_top_currencies(user)]
