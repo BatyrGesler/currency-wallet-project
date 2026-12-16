@@ -238,6 +238,13 @@ def exchange_wallets(data: ExchangeRequest, user: dict = Depends(current_user)):
 
 # ----------------------- корзина --------------------------------------
 
+
+
+
+@app.get("/marketplaces")
+def get_marketplaces_view(user: dict = Depends(current_user)):
+    return [{"id": mid, "name": name, "currency": currency} for mid, name, currency in load_marketplaces(user)]
+
 @app.post("/cart/parse")
 def parse_cart(data: CartTextRequest, user: dict = Depends(current_user)):
     # Разбирает текст через нейросеть, ничего не сохраняет

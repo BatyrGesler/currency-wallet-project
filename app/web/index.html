@@ -242,8 +242,10 @@
       <div id="account-out"></div>
 
       <div id="account-extra" hidden>
-        <h3>Мои кошельки</h3>
-        <div id="account-wallets"></div>
+        <div id="account-wallets-block">
+          <h3>Мои кошельки</h3>
+          <div id="account-wallets"></div>
+        </div>
 
         <h3>Сменить логин</h3>
         <p class="error" id="login-change-error" role="alert" hidden></p>
@@ -872,6 +874,7 @@
     $('#manage-gate').hidden = hasRole(['admin', 'analyst']);
     $('#manage-body').hidden = !hasRole(['admin', 'analyst']);
     $('#admin-only').hidden = state.role !== 'admin';
+    $('#account-wallets-block').hidden = !hasRole(['client']);
   }
 
   function logout() {
@@ -901,7 +904,7 @@
   /* ---------- вкладки ---------- */
   const loaders = {
     rates: () => run(null, 'rates-error', loadRates),
-    account: () => (state.token ? run(null, 'account-error', loadAccountWallets) : undefined),
+    account: () => (hasRole(['client']) ? run(null, 'account-error', loadAccountWallets) : undefined),
     wallets: () => (state.token ? run(null, 'wallets-error', loadBalances) : undefined),
     cart: () => (hasRole(['client']) ? run(null, 'cart-error', async () => { await loadMarketplaces(); await loadCarts(); }) : undefined),
     operations: () => (state.token ? run(null, 'ops-error', loadOperations) : undefined),
@@ -987,7 +990,7 @@
   }
 
   const table = (headers, rowsHtml) => '<div class="tablewrap"><table><thead><tr>'
-    + headers.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rowsHtml.join('') + '</tbody></table></div>';
+    + headers.map((h) => (h[0] === '>' ? '<th class="num">' + h.slice(1) + '</th>' : '<th>' + h + '</th>')).join('') + '</tr></thead><tbody>' + rowsHtml.join('') + '</tbody></table></div>';
 
   /* ---------- корзина ---------- */
   let cartDraft = [];
@@ -995,7 +998,7 @@
   function renderCartDraft() {
     const box = $('#cart-items');
     if (!cartDraft.length) { box.innerHTML = '<p class="empty">Позиций пока нет.</p>'; return; }
-    box.innerHTML = table(['Маркетплейс', 'Товар', 'Сумма', ''], cartDraft.map((item, i) =>
+    box.innerHTML = table(['Маркетплейс', 'Товар', '>Сумма', ''], cartDraft.map((item, i) =>
       '<tr><td>' + esc(item.marketplace) + '</td><td>' + esc(item.name) + '</td><td class="num">'
       + fmtMoney(item.amount) + ' ' + esc(item.currency) + '</td><td><button class="secondary" type="button" data-remove="' + i + '">Убрать</button></td></tr>'
     ));
@@ -1014,7 +1017,7 @@
   async function loadCarts() {
     const rows = await fetchJson('GET', '/carts');
     $('#carts-out').innerHTML = rows.length
-      ? table(['№', 'Валюта', 'Итог', ''], rows.map((c) =>
+      ? table(['№', 'Валюта', '>Итог', ''], rows.map((c) =>
           '<tr><td>' + c.id + '</td><td>' + esc(c.target) + '</td><td class="num">' + fmtMoney(c.total)
           + '</td><td><button class="secondary" type="button" data-cart="' + c.id + '">Открыть</button></td></tr>'))
       : '<p class="empty">Корзин пока нет.</p>';
@@ -1023,7 +1026,7 @@
   async function showCart(id) {
     const cart = await fetchJson('GET', '/carts/' + Number(id));
     $('#cart-detail').innerHTML = '<h3>Корзина №' + cart.id + ' (' + esc(cart.target) + ')</h3>'
-      + table(['Товар', 'Маркетплейс', 'Сумма', 'В валюте корзины'], cart.items.map((i) =>
+      + table(['Товар', 'Маркетплейс', '>Сумма', '>В валюте корзины'], cart.items.map((i) =>
           '<tr><td>' + esc(i.name) + '</td><td>' + esc(i.marketplace) + '</td><td class="num">'
           + fmtMoney(i.amount) + ' ' + esc(i.currency) + '</td><td class="num">' + fmtMoney(i.converted) + '</td></tr>'))
       + '<p>Итого: <strong>' + fmtMoney(cart.total) + ' ' + esc(cart.target) + '</strong></p>';
@@ -1033,7 +1036,7 @@
   async function loadOperations() {
     const rows = await fetchJson('GET', '/operations');
     $('#ops-out').innerHTML = rows.length
-      ? table(['Из', 'В', 'Сумма', 'Курс'], rows.map((o) =>
+      ? table(['Из', 'В', '>Сумма', '>Курс'], rows.map((o) =>
           '<tr><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td class="num">' + fmtMoney(o.amount)
           + '</td><td class="num">' + fmtRate(o.rate) + '</td></tr>'))
       : '<p class="empty">Операций пока нет.</p>';
@@ -1043,11 +1046,11 @@
   async function loadManage() {
     const [top, spend] = await Promise.all([fetchJson('GET', '/admin/top-users'), fetchJson('GET', '/admin/spending')]);
     $('#top-out').innerHTML = top.length
-      ? table(['Место', 'Логин', 'Операций'], top.map((u, i) =>
+      ? table(['Место', 'Логин', '>Операций'], top.map((u, i) =>
           '<tr><td>' + (i + 1) + '</td><td>' + esc(u.login) + '</td><td class="num">' + u.count + '</td></tr>'))
       : '<p class="empty">Операций пока нет.</p>';
     $('#spend-out').innerHTML = spend.length
-      ? table(['Маркетплейс', 'Потрачено'], spend.map((s) =>
+      ? table(['Маркетплейс', '>Потрачено'], spend.map((s) =>
           '<tr><td>' + esc(s.marketplace) + '</td><td class="num">' + fmtMoney(s.spent) + ' ' + esc(s.currency) + '</td></tr>'))
       : '<p class="empty">Покупок пока нет.</p>';
 
@@ -1058,7 +1061,7 @@
             '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.login) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.table) + '</td></tr>'))
         : '<p class="empty">Журнал пуст.</p>';
       $('#allops-out').innerHTML = ops.length
-        ? table(['Логин', 'Из', 'В', 'Сумма', 'Курс'], ops.map((o) =>
+        ? table(['Логин', 'Из', 'В', '>Сумма', '>Курс'], ops.map((o) =>
             '<tr><td>' + esc(o.login) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td class="num">'
             + fmtMoney(o.amount) + '</td><td class="num">' + fmtRate(o.rate) + '</td></tr>'))
         : '<p class="empty">Операций пока нет.</p>';
@@ -1176,7 +1179,7 @@
         ? 'Хватает денег: останется ' + fmtMoney(data.left) + ' ' + esc(data.target) + '.'
         : 'Не хватает ' + fmtMoney(-data.left) + ' ' + esc(data.target) + '. В кошельках: ' + fmtMoney(data.wallets_total) + ' ' + esc(data.target) + '.';
       $('#cart-result').innerHTML = '<p>Итог: <strong>' + fmtMoney(data.total) + ' ' + esc(data.target) + '</strong>.</p>'
-        + table(['Товар', 'Сумма', 'В валюте корзины'], data.items.map((i) =>
+        + table(['Товар', '>Сумма', '>В валюте корзины'], data.items.map((i) =>
             '<tr><td>' + esc(i.name) + '</td><td class="num">' + fmtMoney(i.amount) + ' ' + esc(i.currency)
             + '</td><td class="num">' + fmtMoney(i.converted) + ' ' + esc(data.target) + '</td></tr>'))
         + '<p>' + verdict + '</p>';
@@ -1191,7 +1194,7 @@
       $('#stats-out').innerHTML = '<p>Средний за 7 записей: <strong>' + fmtRate(s.avg7) + '</strong>. Средний за '
         + s.count + ' записей: <strong>' + fmtRate(s.avg_all) + '</strong>.</p>'
         + '<p>За неделю: <strong>' + fmtPercent(s.week_change) + '</strong></p>'
-        + table(['Дата', 'Курс к USD'], s.last7.map(([day, rate]) =>
+        + table(['Дата', '>Курс к USD'], s.last7.map(([day, rate]) =>
             '<tr><td>' + esc(day) + '</td><td class="num">' + fmtRate(rate) + '</td></tr>'));
     });
 
