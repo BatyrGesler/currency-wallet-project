@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Pocket FX</title>
+  <style>
+    :root {
+      --bg: #f2f4f6;
+      --surface: #ffffff;
+      --ink: #14212b;
+      --muted: #556674;
+      --line: #d6dde3;
+      --accent: #0b6e4f;
+      --accent-ink: #ffffff;
+      --danger: #b3261e;
+      --danger-bg: #fdecea;
+      --radius: 6px;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #10171d;
+        --surface: #18222b;
+        --ink: #e8eef2;
+        --muted: #9aabb8;
+        --line: #2b3947;
+        --accent: #4cc38a;
+        --accent-ink: #06261a;
+        --danger: #ff9a92;
+        --danger-bg: #3a1f1d;
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      width: 380px;
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+      margin-bottom: .6rem;
+    }
+    .brand { font-size: 1rem; font-weight: 650; }
+    .session { font-size: .85rem; color: var(--muted); }
+    .session strong { color: var(--ink); font-weight: 600; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: .9rem; margin-bottom: .6rem;
+    }
+    h2 { margin: 0 0 .5rem; font-size: 1rem; }
+    .hint { margin: 0 0 .6rem; color: var(--muted); font-size: .85rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: .6rem; }
+    label { display: grid; gap: .2rem; font-size: .8rem; color: var(--muted); flex: 1 1 8rem; }
+    input, select {
+      padding: .45rem .55rem; border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--surface); width: 100%; min-width: 0;
+    }
+    button.primary, button.secondary {
+      padding: .45rem .8rem; border-radius: var(--radius); cursor: pointer; border: 1px solid var(--accent);
+    }
+    button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; width: 100%; }
+    button.secondary { background: transparent; color: var(--accent); }
+    button:disabled { opacity: .55; cursor: progress; }
+    .wide { width: 100%; }
+
+    .error {
+      margin: 0 0 .6rem; padding: .5rem .7rem; border-radius: var(--radius);
+      background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger);
+    }
+    .notice {
+      margin: 0 0 .6rem; padding: .5rem .7rem; border-radius: var(--radius);
+      border: 1px solid var(--accent); color: var(--accent);
+    }
+    .big { font-size: 1.05rem; font-weight: 650; margin: .5rem 0 .2rem; }
+    .muted { color: var(--muted); font-size: .8rem; }
+    .empty { color: var(--muted); margin: .4rem 0; }
+
+    .tablewrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: auto; max-height: 14rem; margin-top: .4rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th, td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .draft-item {
+      display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+      padding: .35rem 0; border-bottom: 1px solid var(--line); font-size: .85rem;
+    }
+    .draft-item:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <span class="brand">Pocket FX</span>
+    <span id="session" class="session"></span>
+  </div>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <!-- вход и конвертер без входа -->
+  <div id="login-view" hidden>
+    <section class="panel">
+      <h2>Вход</h2>
+      <p class="hint">Войдите в аккаунт. Конвертер и история курса работают и без входа.</p>
+      <div class="controls">
+        <label class="wide">Логин <input id="login-name" autocomplete="username"></label>
+      </div>
+      <div class="controls">
+        <label class="wide">Пароль <input id="login-password" type="password" autocomplete="current-password"></label>
+      </div>
+      <button id="login-btn" class="primary" type="button">Войти</button>
+    </section>
+    <section class="panel">
+      <h2>Конвертер</h2>
+      <div class="controls">
+        <label class="wide">Сумма <input id="amount" type="text" inputmode="decimal" value="100"></label>
+      </div>
+      <div class="controls">
+        <label>Из <select id="from-free"></select></label>
+        <label>В <select id="to-free"></select></label>
+      </div>
+      <button id="convert-free-btn" class="primary" type="button">Конвертировать</button>
+      <div id="result-free" class="big"></div>
+    </section>
+  </div>
+
+  <!-- основной экран после входа -->
+  <div id="main-view" hidden>
+    <section class="panel">
+      <h2>Конвертер</h2>
+      <div class="controls">
+        <label class="wide">Сумма <input id="amount-main" type="text" inputmode="decimal" value="100"></label>
+      </div>
+      <div class="controls">
+        <label>Из <select id="from"></select></label>
+        <label>В <select id="to"></select></label>
+      </div>
+      <button id="convert-btn" class="primary" type="button">Конвертировать</button>
+      <div id="result" class="big"></div>
+      <div id="result-date" class="muted"></div>
+    </section>
+
+    <section class="panel">
+      <h2>История курса</h2>
+      <div class="controls">
+        <label>Валюта <select id="history-code"></select></label>
+        <label>Дней <input id="history-days" type="text" value="7"></label>
+      </div>
+      <button id="history-btn" class="primary" type="button">Показать историю</button>
+      <div id="history-out"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Мой баланс</h2>
+      <button id="balance-btn" class="primary" type="button">Обновить баланс</button>
+      <div id="balance-out"></div>
+      <p class="muted">Пополнение — на сайте.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Добавить в корзину</h2>
+      <div class="controls">
+        <label class="wide">Описать текстом (AI)
+          <input id="cart-text" placeholder="батарейка 1200 KZT OLX">
+        </label>
+      </div>
+      <button id="parse-btn" class="primary" type="button">Разобрать текст</button>
+
+      <h3 class="muted">Или вручную</h3>
+      <div class="controls">
+        <label>Маркетплейс <select id="cart-market"></select></label>
+        <label>Товар <input id="cart-name"></label>
+      </div>
+      <div class="controls">
+        <label>Цена <input id="cart-price" inputmode="decimal"></label>
+        <label>Валюта <input id="cart-currency"></label>
+      </div>
+      <button id="add-btn" class="secondary wide" type="button">Добавить позицию</button>
+
+      <h3 class="muted">Черновик</h3>
+      <div id="draft-out"></div>
+      <div class="controls">
+        <label>Валюта корзины <input id="cart-target" value="KZT"></label>
+      </div>
+      <button id="save-btn" class="primary" type="button">Рассчитать и сохранить</button>
+      <div id="cart-result"></div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

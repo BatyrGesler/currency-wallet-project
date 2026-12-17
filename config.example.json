@@ -1,9 +1,14 @@
 {
-    "db": {
-        "host": "localhost",
-        "port": 5432,
-        "dbname": "currency_app",
-        "user": "app_user",
-        "password": "your_password_here"
-    }
+  "db": {
+    "host": "localhost",
+    "port": 5432,
+    "dbname": "currency_app",
+    "user": "app_user",
+    "password": "ВАШ_ПАРОЛЬ_ОТ_БД"
+  },
+  "ai": {
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-20b",
+    "api_key": "ВАШ_API_КЛЮЧ"
+  }
 }

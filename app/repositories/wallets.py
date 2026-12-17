@@ -62,3 +62,47 @@ def exchange(user_id, from_code, to_code, amount, result, rate):
         raise DatabaseError(f"Exchange failed: {error}")
     finally:
         conn.close()
+
+
+
+
+
+def take_money(cur, user_id, code, amount):
+    cur.execute(
+        "SELECT balance >= %s FROM wallets "
+        "WHERE user_id = %s AND currency_code = %s FOR UPDATE",
+        (amount, user_id, code),
+    )
+    row = cur.fetchone()
+    if row is None or not row[0]:
+        raise ValueError("Not enough money")
+    cur.execute(
+        "UPDATE wallets SET balance = balance - %s "
+        "WHERE user_id = %s AND currency_code = %s",
+        (amount, user_id, code),
+    )
+
+
+def send_money(sender_id, recipient_id, code, amount, exchange=None):
+    # Перевод одной транзакцией.
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                if exchange is not None:
+                    take_money(cur, sender_id, exchange["from_code"], exchange["from_amount"])
+                    cur.execute(ADD_MONEY, (sender_id, code, exchange["received"]))
+                    cur.execute(
+                        "INSERT INTO operations (user_id, from_currency, to_currency, amount, rate) "
+                        "VALUES (%s, %s, %s, %s, %s)",
+                        (sender_id, exchange["from_code"], code, exchange["from_amount"], exchange["rate"]),
+                    )
+                    cur.execute(ADD_AUDIT, (sender_id, "exchange", "operations"))
+
+                take_money(cur, sender_id, code, amount)
+                cur.execute(ADD_MONEY, (recipient_id, code, amount))
+                cur.execute(ADD_AUDIT, (sender_id, "transfer", "wallets"))
+    except psycopg2.Error as error:
+        raise DatabaseError(f"Transfer failed: {error}")
+    finally:
+        conn.close()

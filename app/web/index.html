@@ -142,6 +142,7 @@
     <button type="button" data-tab="wallets" data-needs="client">Кошельки</button>
     <button type="button" data-tab="account">Аккаунт</button>
     <button type="button" data-tab="cart" data-needs="client">Корзина</button>
+    <button type="button" data-tab="transfer" data-needs="client">Перевод</button>
     <button type="button" data-tab="operations">Мои операции</button>
     <button type="button" data-tab="manage" data-needs="admin,analyst">Управление</button>
     <button type="button" data-tab="api">API</button>
@@ -298,10 +299,34 @@
         <div id="cart-items"></div>
         <div class="controls"><button class="primary" id="cart-save-btn" type="button">Рассчитать и сохранить</button></div>
         <div id="cart-result"></div>
+        <div class="controls"><button class="secondary" id="cart-exchange-btn" type="button" hidden>Обменять из другой валюты, чтобы хватило</button></div>
 
         <h3>Мои корзины</h3>
         <div id="carts-out"></div>
         <div id="cart-detail"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-transfer" hidden>
+      <h2>Перевод пользователю</h2>
+      <p class="hint">Перевод по логину получателя. Если в выбранной валюте не хватает денег, сервер покажет варианты обмена из других валют, и вы выберете одну из них.</p>
+      <p class="error" id="transfer-error" role="alert" hidden></p>
+      <p class="notice" id="transfer-ok" role="status" hidden></p>
+      <div id="transfer-gate" hidden>
+        <p class="empty">Переводы доступны клиентам. Войдите под клиентским аккаунтом.</p>
+        <button class="primary" type="button" data-goto="account">Войти</button>
+      </div>
+      <div id="transfer-body" hidden>
+        <div class="controls">
+          <label>Логин получателя <input id="tr-login" autocomplete="off"></label>
+          <label>Валюта <input id="tr-code" list="codes" value="KZT"></label>
+          <label>Сумма <input id="tr-amount" type="text" inputmode="decimal"></label>
+        </div>
+        <div class="controls">
+          <button class="primary" id="transfer-plan-btn" type="button">Проверить</button>
+          <button class="primary" id="transfer-send-btn" type="button" hidden>Перевести</button>
+        </div>
+        <div id="transfer-options"></div>
       </div>
     </section>
 
@@ -876,6 +901,8 @@
     $('#ops-body').hidden = !state.token;
     $('#manage-gate').hidden = hasRole(['admin', 'analyst']);
     $('#manage-body').hidden = !hasRole(['admin', 'analyst']);
+    $('#transfer-gate').hidden = hasRole(['client']);
+    $('#transfer-body').hidden = !hasRole(['client']);
     $('#admin-only').hidden = state.role !== 'admin';
     $('#account-wallets-block').hidden = !hasRole(['client']);
   }
@@ -1079,6 +1106,98 @@
     }
   }
 
+  /* ---------- обмен под корзину ---------- */
+  async function exchangeForCart(target, need) {
+    const wallets = await fetchJson('GET', '/wallets');
+    const rateOf = (code) => {
+      const row = state.ratesRows.find((r) => r.key === code);
+      return row ? Number(row.value) : null;
+    };
+    const rateTarget = rateOf(target);
+    if (!rateTarget) throw new ApiError(0, 'Нет курса для валюты ' + target + '. Обновите страницу.');
+
+    let best = null;
+    for (const w of wallets) {
+      if (w.currency === target) continue;
+      const rateFrom = rateOf(w.currency);
+      if (!rateFrom) continue;
+      const available = Number(w.balance);
+      const inTarget = available / rateFrom * rateTarget;
+      if (!best || inTarget > best.inTarget) best = { code: w.currency, available, rateFrom, inTarget };
+    }
+    if (!best) throw new ApiError(0, 'Нет другой валюты в кошельках, из которой можно обменять.');
+
+    // сколько отдать из лучшего кошелька, чтобы получить нужную сумму (с округлением вверх до копейки)
+    const needFrom = Math.ceil(need * best.rateFrom / rateTarget * 100) / 100;
+    if (needFrom > best.available) {
+      throw new ApiError(0, 'Даже обмен всех денег из ' + best.code + ' не хватит: доступно ' + fmtMoney(best.available) + ' ' + best.code + '.');
+    }
+
+    const data = await fetchJson('POST', '/wallets/exchange', { from_code: best.code, to_code: target, amount: needFrom });
+    return { from: best.code, spent: needFrom, got: data.result, target };
+  }
+
+  /* ---------- перевод: вся логика на сервере ---------- */
+  function transferInput() {
+    return {
+      login: $('#tr-login').value.trim().toLowerCase(),
+      code: upper('tr-code'),
+      amount: Number($('#tr-amount').value.trim().replace(',', '.')),
+    };
+  }
+
+  function clearTransferPlan() {
+    $('#transfer-options').innerHTML = '';
+    $('#transfer-send-btn').hidden = true;
+  }
+
+  async function planTransfer() {
+    clearTransferPlan();
+    showNotice('transfer-ok', '');
+    const input = transferInput();
+    if (!input.login) throw new ApiError(0, 'Укажите логин получателя.');
+    if (!input.code || !(input.amount > 0)) throw new ApiError(0, 'Укажите валюту и положительную сумму.');
+
+    const plan = await fetchJson('GET', '/transfer/plan?code=' + encodeURIComponent(input.code)
+      + '&amount=' + encodeURIComponent(input.amount));
+
+    if (plan.enough) {
+      $('#transfer-options').innerHTML = '<p>В ' + esc(plan.code) + ' денег хватает: доступно ' + fmtMoney(plan.have) + '.</p>';
+      $('#transfer-send-btn').hidden = false;
+      return;
+    }
+
+    const rows = plan.options.map((o) =>
+      '<tr><td>' + esc(o.from_code) + '</td><td class="num">' + fmtMoney(o.from_amount)
+      + '</td><td class="num">' + fmtMoney(o.received) + ' ' + esc(plan.code) + '</td><td>'
+      + (o.enough
+        ? '<button class="secondary" type="button" data-from="' + esc(o.from_code) + '">Перевести через эту</button>'
+        : 'недостаточно ' + esc(o.from_code))
+      + '</td></tr>');
+    $('#transfer-options').innerHTML = '<p>В ' + esc(plan.code) + ' не хватает ' + fmtMoney(plan.shortfall)
+      + '. Выберите валюту для обмена:</p>'
+      + (rows.length
+        ? table(['Из валюты', '>Отдать', '>Получится', ''], rows)
+        : '<p class="empty">Обменять не из чего: в кошельках нет других валют.</p>');
+  }
+
+  async function sendTransfer(fromCode) {
+    const input = transferInput();
+    if (!input.login || !input.code || !(input.amount > 0)) throw new ApiError(0, 'Укажите логин, валюту и сумму.');
+    const data = await fetchJson('POST', '/transfer', Object.assign(input, {
+      use_exchange: Boolean(fromCode),
+      from_code: fromCode || null,
+    }));
+
+    let text = 'Перевод выполнен: ' + fmtMoney(input.amount) + ' ' + input.code + ' пользователю ' + input.login + '.';
+    if (data.exchanged) {
+      text += ' Обмен: списано ' + fmtMoney(data.exchanged.amount) + ' ' + data.exchanged.from
+        + ', получено ' + fmtMoney(data.exchanged.received) + ' ' + input.code + '.';
+    }
+    clearTransferPlan();
+    showNotice('transfer-ok', text);
+  }
+
   /* ---------- запуск ---------- */
   function bindEvents() {
     $$('#nav button').forEach((btn) => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
@@ -1194,9 +1313,33 @@
             '<tr><td>' + esc(i.name) + '</td><td class="num">' + fmtMoney(i.amount) + ' ' + esc(i.currency)
             + '</td><td class="num">' + fmtMoney(i.converted) + ' ' + esc(data.target) + '</td></tr>'))
         + '<p>' + verdict + '</p>';
+      const exchangeBtn = $('#cart-exchange-btn');
+      exchangeBtn.hidden = !(data.left < 0);
+      exchangeBtn.dataset.need = String(-data.left);
+      exchangeBtn.dataset.target = data.target;
       showNotice('cart-ok', 'Корзина сохранена.');
       await loadCarts();
     }));
+
+    $('#cart-exchange-btn').addEventListener('click', () => {
+      const btn = $('#cart-exchange-btn');
+      run(btn, 'cart-error', async () => {
+        const done = await exchangeForCart(btn.dataset.target, Number(btn.dataset.need));
+        btn.hidden = true;
+        showNotice('cart-ok', 'Обмен выполнен: списано ' + fmtMoney(done.spent) + ' ' + done.from
+          + ', получено ' + fmtMoney(done.got) + ' ' + done.target + '. Корзина уже сохранена, проверьте баланс на вкладке «Кошельки».');
+      });
+    });
+
+    $('#transfer-plan-btn').addEventListener('click', () => run($('#transfer-plan-btn'), 'transfer-error', planTransfer));
+    $('#transfer-send-btn').addEventListener('click', () => run($('#transfer-send-btn'), 'transfer-error', () => sendTransfer(null)));
+    $('#transfer-options').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-from]');
+      if (btn) run(btn, 'transfer-error', () => sendTransfer(btn.dataset.from));
+    });
+    ['tr-login', 'tr-code', 'tr-amount'].forEach((id) => {
+      $('#' + id).addEventListener('input', clearTransferPlan);
+    });
 
     bindForm('stats-form', 'manage-error', async () => {
       const code = upper('stats-code');

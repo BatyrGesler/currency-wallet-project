@@ -19,13 +19,17 @@ from app.services.wallets_cart import (
 from app.services.reports import (
     load_all_operations, load_top_users, load_spending, load_rate_stats, load_my_operations, load_top_currencies
 )
-
+from app.services.transfers import plan_transfer, transfer_money
 
 
 
 
 
 app = FastAPI()
+
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 INDEX_HTML = Path(__file__).with_name("index.html")
 
@@ -60,6 +64,12 @@ class ChangePasswordRequest(BaseModel):
     old_password: str
     new_password: str
 
+class TransferRequest(BaseModel):
+    login: str
+    code: str
+    amount: float
+    use_exchange: bool = False
+    from_code: str | None = None
 
 class CartItemIn(BaseModel):
     marketplace_id: int
@@ -375,3 +385,37 @@ def get_rate_stats_view(code: str, user: dict = Depends(current_user)):
 @app.get("/admin/top-currencies")
 def get_top_currencies_view(user: dict = Depends(current_user)):
     return [{"code": code, "count": int(count)} for code, count in load_top_currencies(user)]
+
+
+
+
+# ---------- переводы ----------
+
+@app.get("/transfer/plan")
+def transfer_plan(code: str, amount: float, user: dict = Depends(current_user)):
+    code = code.upper()
+    _, rates = load_saved_rates()
+    check_codes(rates, code)
+    amount = check_amount(amount)
+    return plan_transfer(user, code, amount, rates)
+
+
+@app.post("/transfer")
+def make_transfer(data: TransferRequest, user: dict = Depends(current_user)):
+    code = data.code.upper()
+    from_code = data.from_code.upper() if data.from_code else None
+    _, rates = load_saved_rates()
+    check_codes(rates, code)
+    if from_code:
+        check_codes(rates, from_code)
+    amount = check_amount(data.amount)
+    try:
+        exchange = transfer_money(user, data.login, code, amount, rates, data.use_exchange, from_code)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    if exchange is None:
+        return {"detail": "Done", "exchanged": None}
+    return {
+        "detail": "Done",
+        "exchanged": {"from": exchange["from_code"], "amount": exchange["from_amount"], "received": exchange["received"]},
+    }
