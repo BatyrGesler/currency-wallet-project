@@ -3,35 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Currency wallet</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<title>Pocket FX</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
-  :root {
-    --bg: #f2f4f6;
-    --surface: #ffffff;
-    --ink: #14212b;
-    --muted: #556674;
-    --line: #d6dde3;
-    --accent: #0b6e4f;
-    --accent-ink: #ffffff;
-    --danger: #b3261e;
-    --danger-bg: #fdecea;
-    --ok: #0b6e4f;
+  :root, :root[data-theme="light"] {
+    --bg: #f2f4f6; --surface: #ffffff; --ink: #14212b; --muted: #556674; --line: #d6dde3;
+    --accent: #0b6e4f; --accent-ink: #ffffff; --danger: #b3261e; --danger-bg: #fdecea; --ok: #0b6e4f;
     --radius: 6px;
-    color-scheme: light dark;
+    color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #10171d;
-      --surface: #18222b;
-      --ink: #e8eef2;
-      --muted: #9aabb8;
-      --line: #2b3947;
-      --accent: #4cc38a;
-      --accent-ink: #06261a;
-      --danger: #ff9a92;
-      --danger-bg: #3a1f1d;
-      --ok: #4cc38a;
-    }
+  :root[data-theme="dark"] {
+    --bg: #10171d; --surface: #18222b; --ink: #e8eef2; --muted: #9aabb8; --line: #2b3947;
+    --accent: #4cc38a; --accent-ink: #06261a; --danger: #ff9a92; --danger-bg: #3a1f1d; --ok: #4cc38a;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -53,6 +38,11 @@
   .brand { font-size: 1.125rem; font-weight: 650; letter-spacing: .01em; }
   .session { display: flex; align-items: center; gap: .75rem; font-size: .9rem; color: var(--muted); }
   .session strong { color: var(--ink); font-weight: 600; }
+.top > .brand { margin-right: auto; order: 0; }
+.theme-btn { order: 1; width: 2.25rem; height: 2.25rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.theme-btn img { display: block; }
+button.theme-btn { border: 0; background: transparent; }
+.top > .session { order: 2; }
 
   .shell { display: grid; grid-template-columns: 13rem 1fr; min-height: calc(100vh - 3.4rem); }
   .nav { padding: 1rem .75rem; border-right: 1px solid var(--line); display: grid; align-content: start; gap: .25rem; }
@@ -130,9 +120,10 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">Currency wallet</div>
+  <div class="brand"><img src="data:image/png;base64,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" alt="" width="24" height="24" style="vertical-align:-6px;margin-right:8px">Pocket FX</div>
   <div class="session" id="session"></div>
-</header>
+  <button id="theme-btn" class="secondary theme-btn" type="button" aria-label="Сменить тему"><img id="theme-icon" alt="" width="20" height="20"></button>
+  </header>
 
 <div class="shell">
   <nav class="nav" id="nav" aria-label="Разделы">
@@ -143,7 +134,7 @@
     <button type="button" data-tab="account">Аккаунт</button>
     <button type="button" data-tab="cart" data-needs="client">Корзина</button>
     <button type="button" data-tab="transfer" data-needs="client">Перевод</button>
-    <button type="button" data-tab="operations">Мои операции</button>
+    <button type="button" data-tab="operations" data-needs="client,admin,analyst">Мои операции</button>
     <button type="button" data-tab="manage" data-needs="admin,analyst">Управление</button>
     <button type="button" data-tab="api">API</button>
   </nav>
@@ -290,7 +281,8 @@
         <form class="controls" id="cart-manual-form">
           <label>Маркетплейс <select id="cart-market"></select></label>
           <label>Товар <input id="cart-name" required></label>
-          <label>Цена <input id="cart-price" type="text" inputmode="decimal" required></label>
+          <label>Количество <input id="cart-qty" type="text" inputmode="numeric" value="1" required></label>
+          <label>Цена за штуку <input id="cart-price" type="text" inputmode="decimal" required></label>
           <label>Валюта <input id="cart-currency" list="codes" required></label>
           <button class="secondary" type="submit">Добавить</button>
         </form>
@@ -367,9 +359,19 @@
 
         <div id="admin-only" hidden>
           <h3>Журнал действий</h3>
+          <div class="controls"><button class="secondary" id="audit-toggle-btn" type="button">Показать все</button></div>
           <div id="audit-out"></div>
           <h3>Все операции</h3>
           <div id="allops-out"></div>
+          <h3>Пользователи</h3>
+          <div id="users-out"></div>
+          <h3>Изменить баланс пользователя</h3>
+          <form class="controls" id="balance-form">
+            <label>Номер пользователя <input id="bal-user" type="number" min="1" required></label>
+            <label>Валюта <input id="bal-code" list="codes" required></label>
+            <label>Новый баланс <input id="bal-amount" type="text" inputmode="decimal" required></label>
+            <button class="primary" type="submit">Установить</button>
+          </form>
         </div>
       </div>
     </section>
@@ -888,7 +890,7 @@
       $('#signin-btn').addEventListener('click', () => openTab('account'));
     }
     $$('#nav button[data-needs]').forEach((btn) => {
-      btn.hidden = Boolean(state.role) && !btn.dataset.needs.split(',').includes(state.role);
+      btn.hidden = !btn.dataset.needs.split(',').includes(state.role || '');
     });
     $('#account-out').innerHTML = state.token
       ? '<p>Вы вошли как <strong>' + esc(state.user) + '</strong>' + (state.role ? ', роль ' + esc(state.role) : '') + '.</p>' : '';
@@ -903,6 +905,7 @@
     $('#manage-body').hidden = !hasRole(['admin', 'analyst']);
     $('#transfer-gate').hidden = hasRole(['client']);
     $('#transfer-body').hidden = !hasRole(['client']);
+    $('[data-tab="api"]').hidden = !hasRole(['admin', 'analyst']);
     $('#admin-only').hidden = state.role !== 'admin';
     $('#account-wallets-block').hidden = !hasRole(['client']);
   }
@@ -1024,13 +1027,14 @@
 
   /* ---------- корзина ---------- */
   let cartDraft = [];
+  let auditLimit = 50;  // сколько записей журнала показывать: 50 или все
 
   function renderCartDraft() {
     const box = $('#cart-items');
     if (!cartDraft.length) { box.innerHTML = '<p class="empty">Позиций пока нет.</p>'; return; }
     box.innerHTML = table(['Маркетплейс', 'Товар', '>Сумма', ''], cartDraft.map((item, i) =>
       '<tr><td>' + esc(item.marketplace) + '</td><td>' + esc(item.name) + '</td><td class="num">'
-      + fmtMoney(item.amount) + ' ' + esc(item.currency) + '</td><td><button class="secondary" type="button" data-remove="' + i + '">Убрать</button></td></tr>'
+      + fmtMoney(item.amount) + ' ' + esc(item.currency) + ' × ' + item.quantity + '</td><td><button class="secondary" type="button" data-remove="' + i + '">Убрать</button></td></tr>'
     ));
   }
 
@@ -1047,17 +1051,18 @@
   async function loadCarts() {
     const rows = await fetchJson('GET', '/carts');
     $('#carts-out').innerHTML = rows.length
-      ? table(['№', 'Валюта', '>Итог', ''], rows.map((c) =>
-          '<tr><td>' + c.id + '</td><td>' + esc(c.target) + '</td><td class="num">' + fmtMoney(c.total)
-          + '</td><td><button class="secondary" type="button" data-cart="' + c.id + '">Открыть</button></td></tr>'))
+      ? table(['№', 'Валюта', '>Итог', ''], rows.map((c, i) =>
+          '<tr><td>' + (rows.length - i) + '</td><td>' + esc(c.target) + '</td><td class="num">' + fmtMoney(c.total)
+          + '</td><td><button class="secondary" type="button" data-cart="' + c.id + '" data-num="' + (rows.length - i)
+          + '">Открыть</button></td></tr>'))
       : '<p class="empty">Корзин пока нет.</p>';
   }
 
-  async function showCart(id) {
+  async function showCart(id, num) {
     const cart = await fetchJson('GET', '/carts/' + Number(id));
-    $('#cart-detail').innerHTML = '<h3>Корзина №' + cart.id + ' (' + esc(cart.target) + ')</h3>'
+    $('#cart-detail').innerHTML = '<h3>Корзина №' + Number(num) + ' (' + esc(cart.target) + ')</h3>'
       + table(['Товар', 'Маркетплейс', '>Сумма', '>В валюте корзины'], cart.items.map((i) =>
-          '<tr><td>' + esc(i.name) + '</td><td>' + esc(i.marketplace) + '</td><td class="num">'
+          '<tr><td>' + esc(i.name) + ' × ' + i.quantity + '</td><td>' + esc(i.marketplace) + '</td><td class="num">'
           + fmtMoney(i.amount) + ' ' + esc(i.currency) + '</td><td class="num">' + fmtMoney(i.converted) + '</td></tr>'))
       + '<p>Итого: <strong>' + fmtMoney(cart.total) + ' ' + esc(cart.target) + '</strong></p>';
   }
@@ -1087,22 +1092,35 @@
       ? table(['Маркетплейс', '>Потрачено'], spend.map((s) =>
           '<tr><td>' + esc(s.marketplace) + '</td><td class="num">' + fmtMoney(s.spent) + ' ' + esc(s.currency) + '</td></tr>'))
       : '<p class="empty">Покупок пока нет.</p>';
-
     $('#cur-out').innerHTML = cur.length
       ? table(['Валюта', '>Переводов'], cur.map((c) => '<tr><td>' + esc(c.code) + '</td><td class="num">' + c.count + '</td></tr>'))
       : '<p class="empty">Операций пока нет.</p>';
 
     if (state.role === 'admin') {
-      const [audit, ops] = await Promise.all([fetchJson('GET', '/admin/audit'), fetchJson('GET', '/admin/operations')]);
+      const [audit, ops, users] = await Promise.all([
+        fetchJson('GET', '/admin/audit?limit=' + auditLimit),
+        fetchJson('GET', '/admin/operations'),
+        fetchJson('GET', '/admin/users'),
+      ]);
       $('#audit-out').innerHTML = audit.length
-        ? table(['Время', 'Пользователь', 'Действие', 'Таблица'], audit.map((a) =>
-            '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.login) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.table) + '</td></tr>'))
+        ? table(['Время', 'Пользователь', 'Действие', 'Таблица', 'Детали'], audit.map((a) =>
+            '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.login) + '</td><td>' + esc(a.action) + '</td><td>'
+            + esc(a.table) + '</td><td>' + esc(a.details) + '</td></tr>'))
         : '<p class="empty">Журнал пуст.</p>';
       $('#allops-out').innerHTML = ops.length
         ? table(['Логин', 'Из', 'В', '>Сумма', '>Курс'], ops.map((o) =>
             '<tr><td>' + esc(o.login) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td class="num">'
             + fmtMoney(o.amount) + '</td><td class="num">' + fmtRate(o.rate) + '</td></tr>'))
         : '<p class="empty">Операций пока нет.</p>';
+      $('#users-out').innerHTML = users.length
+        ? table(['№', 'Логин', 'Роль', 'Статус', 'Балансы', '', ''], users.map((u) =>
+            '<tr><td>' + u.id + '</td><td>' + esc(u.login) + '</td><td>' + esc(u.role) + '</td><td>'
+            + (u.blocked ? 'заблокирован' : 'активен') + '</td><td>'
+            + (u.balances.length ? u.balances.map((b) => esc(b.currency) + ' ' + fmtMoney(b.balance)).join('<br>') : '-')
+            + '</td><td><button class="secondary" type="button" data-edit="' + u.id + '">Баланс</button></td><td>'
+            + '<button class="secondary" type="button" data-block="' + u.id + '" data-blocked="' + (!u.blocked) + '">'
+            + (u.blocked ? 'Разблокировать' : 'Заблокировать') + '</button></td></tr>'))
+        : '<p class="empty">Пользователей нет.</p>';
     }
   }
 
@@ -1198,6 +1216,21 @@
     showNotice('transfer-ok', text);
   }
 
+  /* ---------- тема оформления ---------- */
+  const SUN_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADt0lEQVR4nO1ZTU8UQRB9PbsEPxFJTAwXjQfCiWAMnL2Y6B+AG1ePXJbEi1d/gQchEQj8CU8mhB9gxAvhYORCQkyIiiEou/s8TJVTzs5Hz+zOwhJf0unema5XVd091dW9wH/8C5JOym2Sq1JG9fl525cLknWpG4zwwr7rJXpOaDACoCntr1UpqdKBpuHflZq9VhLkdSBZKzn1dr0PFxUmWSdZy+uXaRhJ55xrmXaREWwDaJm2N0RX00dv6gyoIMk5kg1pF4kkVwHUpAz5Gm70NkjOqV5PnX+JalLPm0iyrO+yCI3sAsn3UqblWeaAGdllo3fe8vo6oKFwSUiOpV7xcaIoYsavxHQuWZuKkAZiqBKeWCdUcY5RgZTMfqbdoUtsyA02aQa4FOINktfzjPPUEQjXRtJAsZsdPGVqSfITybEkcjGoriNnZrIeH0lGaceYcCp6t1RjTmyS3CE5ou+S+uXw1eJyUo8I92YR4728M0QOwDXn3E+SgXOuLe9texLAUwBTAO6J3D6AHQDvnHO7CTKBc65N8gaAE8iOXXDf8UdsBHV2xhlmnqdMx6n0Gbeycc7KEF/zxvgZkgfG0DMpTSn6W3FAcibJib44IsoCqWdJHolhv0m2M2agLX0oMrOWq2+ghE+Sd0keikHNDMPj0L6HwuH66gSjpbNuRr4oVGbdchaFhjCHMOkCOnN2arSQvhoxJhBGliHhKbp2KeUMwJRzbo8mMqmuBF793XLOhfmFhKsm/BAgTI+fIczz7cGlCBzCdHtYuPYMN8Su3DS8LqN/E8BzAEcAPgu5zsQ359wHRnm5Pn+EztkqAwqXtm0q/xDAqPoj7x8AGAOwDOAYIrCWsVa3pU8Qq7diH2QZqOxWio7tDNk1wONICeBKN8PbJXJ16xJaBPARwC3zjgin7Yv5DUQf0T6iD7EsVH4/xq2crwHcN7YovgNYZZlNj9FhZ1Gm8ixtjj2gsouWuwiSwmiHzXqwl779DKO1DN5W6WSPF2gjK+vAYKcS6oTUg5PM8bKk0ylOnMuB5vIfKXnBD/VFjB+saxVrHAfxYsuM3OBdLXLQL3cNWZnrdd3gphldry9YXg8nurteV0Kp50g2jJLMkTdGPDFGvJJnuf8IGb0NknPWlsJgQrjzkFEHHjPaiV/6OFBGbyahnEtrYdP5HvoVAaIUvdBHKHrriKXyScgdkTyCDPwy7cI7qu+AVfE/sU75JKKrmsr+j67yj+47hv9HVUqqcKAlH94bABPy7K08K7scLy/+AGYmYNJXLzh5AAAAAElFTkSuQmCC';
+  const MOON_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFAElEQVR4nO2Zz29UVRTHP+fcGWwU+TVtCYYUpmlB20JMChjiYogBVkRXE+PKf0EXBDeGsHbpxq0KgWR0qQZYwCxBuuGnBbRAMJpKMYYYgXn3HBfvTSl0ZvqD0qmm32Tey51377vne8+59/x4sIxlLGMZUA7p77+HAMiUtjTruNQggNYb3cVte7t6tx0tbN66NftLGw9beMxnIgUcsK7Ng/s7i0M/SC6cNrefJ26NXs9MyRZWzAVDauevvvZ6oVAcOt7Vu827+970zs0D36TPDy/ayteRm33XUg4qSaE4uFORY6j2u8WaR39Qs9xB2mT/s1yxcoBqUigO7hThJCr9bslD1ZB3/PO/7lwco1QKcGTRTWc2BBQqsdA7tEOEk4KsdYsJoi+ZxX9C1K8AobqnLXY/k9oFkFUbB9asyMsFUS26xQggGoJ5/G7il6sHSBeiLQRm0EBZAcvn5QvVUPQYE5CAgyAo+i0glEqLvnnraKGBcoBKLGwa3KNBz7hbJHVcjgjAIx7F7fd+vXaDpamBigOI+mEET4/+SQhmD3yl/Z61fdrwRUITAqkzKvQMvCMS9riZg2SxjpuI4CLXJkZH/+aJY2sLGhMopzcJfCgi4D7NPAQSloDHbUygUjGGh/PAW4aBSIN+3raNOxUNhDisgK+797APtIi5N+4n8UULNxs0EOyqAAR8k4isYJp9i7g7OP3r129/JXvetjB6OoHSuAC4ynAT+5fs2lnL+VrauIGhxTHqsKLJI8E9iujLkmcYkMzhtQXzm9jdRQTE3gOccmVhpZoDmhIQeNx0lEgwNwQOrNywpZMKxpIJp6vdqQc2H3H3JkcogllUDV0dHflUC5TaktQ3EG7AASJy290f02xlBXE3Fzi0rq9vFVTbooUGBI4YIPc7O26CjaEiNPS4om5moqFfko5DgDE8PIcMb2HQJJQoKyMjNeCcog1DCSDdCxajKp+sK76xNx1TWlQSTUKJ9OaRL1vsg8l3OIgSTqzu2V6EarKYJFrZrALWWRw4IxpKbtGeRKTPwk00qJtdIMZ379356beURDXygh1di5UtSybaERxpzVXULZqo7pBcbqSrd/DtVBPwokuOrRKaCOUwcfvKWXOrqIaAe9K8v2iWL29wlzOdvYMfpZWKShr0lUq5bL7Z5OGzxjyT+mamBKQnlqoGzO2cOp+O9xTOUK1OJa/T8uhqt0+SXUAC6WRghd6hHYKfSssqFpGWJDzN3EJIG3bRja89l//+/s3+0RaCyuqebWv+unPpz0y2GffPLNWVJfhZYUtE13qMCSIznTYGiIiKiGAWI/h1nLsO50W15u4iTiKiux3vUPh4fOzypUy2GTO+OdhbKVevzilyTFT7zaKB+wwmlRJxN0RyaRAoT02tIRBrtXE3f3/i9pWzzKHKMYdotJpAOUyMXfnx4aNkt5udEFUVDSETsJ4jN1K7ZtpyN0ss2iOP8TGe8o/J46M1e7A1FX5u1e35xC6Tq9NdHNpn4gcF3YcIuOHuUF/xp2YSBTTVgII7jp1Wl8/Gxy6ffvbdL5JAfdykjXZtHtzvIh8Au8C3impIa3cpPLu6WQQZBc6L+/E/bl05NUVwZx5O73mjx7q6s4nLYV3/1S25RDYavsshn01SU+R8kvO7928MXJ9yCtW/9LS9QDDHj3zlkI55fix0/J6ZVlnqxYFJpI6qbiZtLQQsYxn/J/wLjUsLAQ7AsRQAAAAASUVORK5CYII=';
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    $('#theme-icon').src = theme === 'dark' ? SUN_ICON : MOON_ICON;
+    $('#theme-btn').title = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  }
+  $('#theme-btn').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    applyTheme(next);
+  });
+  applyTheme(document.documentElement.dataset.theme || 'light');
+
   /* ---------- запуск ---------- */
   function bindEvents() {
     $$('#nav button').forEach((btn) => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
@@ -1259,7 +1292,7 @@
     });
     $('#carts-out').addEventListener('click', (event) => {
       const btn = event.target.closest('[data-cart]');
-      if (btn) run(btn, 'cart-error', () => showCart(btn.dataset.cart));
+      if (btn) run(btn, 'cart-error', () => showCart(btn.dataset.cart, btn.dataset.num));
     });
 
     bindForm('cart-parse-form', 'cart-error', async () => {
@@ -1288,10 +1321,13 @@
       if (amount === null) throw new ApiError(0, 'Цена должна быть положительным числом.');
       const currency = upper('cart-currency');
       if (!currency) throw new ApiError(0, 'Укажите валюту цены.');
-      cartDraft.push({ marketplace_id: Number(option.value), marketplace: option.dataset.name, name, amount, currency });
+      const quantity = Number($('#cart-qty').value.trim() || '1');
+      if (!Number.isInteger(quantity) || quantity < 1) throw new ApiError(0, 'Количество должно быть целым числом от 1.');
+      cartDraft.push({ marketplace_id: Number(option.value), marketplace: option.dataset.name, name, amount, currency, quantity });
       renderCartDraft();
       $('#cart-name').value = '';
       $('#cart-price').value = '';
+      $('#cart-qty').value = '1';
     });
 
     $('#cart-save-btn').addEventListener('click', () => run($('#cart-save-btn'), 'cart-error', async () => {
@@ -1301,7 +1337,7 @@
       if (!target) throw new ApiError(0, 'Укажите валюту корзины.');
       const data = await fetchJson('POST', '/cart', {
         target,
-        items: cartDraft.map((i) => ({ marketplace_id: i.marketplace_id, name: i.name, amount: i.amount, currency: i.currency })),
+        items: cartDraft.map((i) => ({ marketplace_id: i.marketplace_id, name: i.name, amount: i.amount, currency: i.currency, quantity: i.quantity })),
       });
       cartDraft = [];
       renderCartDraft();
@@ -1310,7 +1346,7 @@
         : 'Не хватает ' + fmtMoney(-data.left) + ' ' + esc(data.target) + '. В кошельках: ' + fmtMoney(data.wallets_total) + ' ' + esc(data.target) + '.';
       $('#cart-result').innerHTML = '<p>Итог: <strong>' + fmtMoney(data.total) + ' ' + esc(data.target) + '</strong>.</p>'
         + table(['Товар', '>Сумма', '>В валюте корзины'], data.items.map((i) =>
-            '<tr><td>' + esc(i.name) + '</td><td class="num">' + fmtMoney(i.amount) + ' ' + esc(i.currency)
+            '<tr><td>' + esc(i.name) + ' × ' + i.quantity + '</td><td class="num">' + fmtMoney(i.amount) + ' ' + esc(i.currency)
             + '</td><td class="num">' + fmtMoney(i.converted) + ' ' + esc(data.target) + '</td></tr>'))
         + '<p>' + verdict + '</p>';
       const exchangeBtn = $('#cart-exchange-btn');
@@ -1339,6 +1375,39 @@
     });
     ['tr-login', 'tr-code', 'tr-amount'].forEach((id) => {
       $('#' + id).addEventListener('input', clearTransferPlan);
+    });
+
+    $('#users-out').addEventListener('click', (event) => {
+      const edit = event.target.closest('[data-edit]');
+      if (edit) {
+        $('#bal-user').value = edit.dataset.edit;
+        $('#bal-code').focus();
+        return;
+      }
+      const block = event.target.closest('[data-block]');
+      if (block) {
+        run(block, 'manage-error', async () => {
+          await fetchJson('POST', '/admin/users/' + Number(block.dataset.block) + '/block',
+            { blocked: block.dataset.blocked === 'true' });
+          await loadManage();
+        });
+      }
+    });
+
+    bindForm('balance-form', 'manage-error', async () => {
+      const id = Number($('#bal-user').value);
+      const code = upper('bal-code');
+      const amount = Number($('#bal-amount').value.trim().replace(',', '.'));
+      if (!id || !code || !(amount >= 0)) throw new ApiError(0, 'Укажите номер пользователя, валюту и новый баланс.');
+      await fetchJson('POST', '/admin/users/' + id + '/balance', { code, amount });
+      $('#bal-amount').value = '';
+      await loadManage();
+    });
+
+    $('#audit-toggle-btn').addEventListener('click', () => {
+      auditLimit = auditLimit === 50 ? 100000 : 50;
+      $('#audit-toggle-btn').textContent = auditLimit === 50 ? 'Показать все' : 'Показать последние 50';
+      run($('#audit-toggle-btn'), 'manage-error', loadManage);
     });
 
     bindForm('stats-form', 'manage-error', async () => {

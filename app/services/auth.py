@@ -2,8 +2,9 @@ import hashlib  # хэширование
 import hmac  # сравнение хэшей
 import secrets  # случайная соль
 
-from app.repositories.users import find_user_by_login, create_user, get_audit_log, update_login, update_password_hash
+from app.repositories.users import find_user_by_login, create_user, get_audit_log, update_login, update_password_hash, log_action
 from app.services.permissions import can, VIEW_AUDIT
+from app.exceptions import PermissionDeniedError
 
 AUDIT_PAGE_SIZE = 20
 ITERATIONS = 100_000
@@ -43,14 +44,23 @@ def register_user(login, password):
 
 
 def authenticate(login, password):
-    user = find_user_by_login(login.strip())  # словарь из репозитория или None
+    user = find_user_by_login(login.strip())
     if user is None:
         return None
-
     if not verify_password(password, user["password_hash"]):
         return None
+    if user["blocked"]:
+        raise PermissionDeniedError("Account is blocked")
 
+    log_action(user["id"], "login", "users")
     return {"id": user["id"], "login": user["login"], "role": user["role"]}
+
+
+def log_register(login):
+    #вызывается посл регистрации пишецся в журнал кто завел аккаунт
+    user = find_user_by_login(login.strip())
+    if user is not None:
+        log_action(user["id"], "register", "users")
 
 def load_audit_log(user, limit=AUDIT_PAGE_SIZE):
     can(user, VIEW_AUDIT)

@@ -2,6 +2,16 @@
 // Все расчёты (конвертация, история, баланс, итог корзины) делает Python.
 const API = "http://127.0.0.1:8000";
 
+// Тема: выбор запоминается, по умолчанию как в системе
+document.documentElement.dataset.theme = localStorage.getItem("theme")
+  || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("theme-icon").src = theme === "dark" ? "icons/sun.png" : "icons/moon.png";
+  document.getElementById("theme-btn").title = theme === "dark" ? "Светлая тема" : "Тёмная тема";
+}
+
 const $ = (id) => document.getElementById(id);
 
 function setError(text) {
@@ -168,7 +178,7 @@ async function renderDraft() {
     const line = document.createElement("div");
     line.className = "draft-item";
     const text = document.createElement("span");
-    text.textContent = item.marketplace + ": " + item.name + " " + item.amount + " " + item.currency;
+    text.textContent = item.marketplace + ": " + item.name + " " + item.amount + " " + item.currency + " × " + item.quantity;
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Убрать";
@@ -206,10 +216,12 @@ async function addManual() {
     name: $("cart-name").value.trim(),
     amount: Number($("cart-price").value.trim().replace(",", ".")),
     currency: $("cart-currency").value.trim().toUpperCase(),
+    quantity: Number($("cart-qty").value.trim() || "1"),
   };
   await setDraft((await getDraft()).concat([item]));
   $("cart-name").value = "";
   $("cart-price").value = "";
+  $("cart-qty").value = "1";
 }
 
 // сохранение: сервер считает итог и проверяет, хватает ли денег
@@ -219,12 +231,12 @@ async function saveCart() {
   const target = $("cart-target").value.trim().toUpperCase();
   const body = {
     target,
-    items: draft.map((i) => ({ marketplace_id: i.marketplace_id, name: i.name, amount: i.amount, currency: i.currency })),
+    items: draft.map((i) => ({ marketplace_id: i.marketplace_id, name: i.name, amount: i.amount, currency: i.currency, quantity: i.quantity })),
   };
   const data = await request("POST", "/cart", { body, auth: true });
 
   const lines = data.items.map((i) =>
-    "<tr><td>" + i.name + "</td><td class=\"num\">" + i.amount + " " + i.currency
+    "<tr><td>" + i.name + "</td><td class=\"num\">" + i.amount + " " + i.currency + " × " + i.quantity
     + "</td><td class=\"num\">" + i.converted + " " + data.target + "</td></tr>").join("");
   const verdict = data.left >= 0
     ? "Хватает денег, останется " + data.left + " " + data.target + "."
@@ -256,6 +268,12 @@ async function logout() {
 // ---------- запуск ----------
 document.addEventListener("DOMContentLoaded", async () => {
   $("login-btn").addEventListener("click", () => run(login));
+  applyTheme(document.documentElement.dataset.theme);
+  $("theme-btn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("theme", next);
+    applyTheme(next);
+  });
   $("convert-free-btn").addEventListener("click", () => run(() => convert("amount", "from-free", "to-free", "result-free", null)));
   $("convert-btn").addEventListener("click", () => run(() => convert("amount-main", "from", "to", "result", "result-date")));
   $("history-btn").addEventListener("click", () => run(showHistory));

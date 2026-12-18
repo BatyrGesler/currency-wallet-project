@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi.responses import HTMLResponse
 
 from app.exceptions import AiError, AppError, PermissionDeniedError
-from app.services.auth import authenticate, register_user, change_login, change_user_password, load_audit_log
+from app.services.auth import authenticate, register_user, change_login, change_user_password, load_audit_log, log_register
 from app.services.conversion import convert
 from app.services.rates import load_rate_history, load_saved_rates, load_rates_on_date, load_currency_names
 from app.services.wallets_cart import (
@@ -17,7 +17,8 @@ from app.services.wallets_cart import (
     load_carts, load_cart, load_marketplaces, create_cart, check_budget, parse_cart_text,
 )
 from app.services.reports import (
-    load_all_operations, load_top_users, load_spending, load_rate_stats, load_my_operations, load_top_currencies
+    load_all_operations, load_top_users, load_spending, load_rate_stats, load_my_operations, load_top_currencies,
+    load_users, change_block, change_balance,
 )
 from app.services.transfers import plan_transfer, transfer_money
 
@@ -76,7 +77,7 @@ class CartItemIn(BaseModel):
     name: str
     amount: float
     currency: str
-
+    quantity: int = 1
 
 class CartRequest(BaseModel):
     target: str
@@ -85,6 +86,15 @@ class CartRequest(BaseModel):
 
 class CartTextRequest(BaseModel):
     text: str
+
+
+class BlockRequest(BaseModel):
+    blocked: bool
+
+
+class BalanceRequest(BaseModel):
+    code: str
+    amount: float
 
 
 
@@ -126,6 +136,7 @@ def register(data: Credentials):
         raise HTTPException(status_code=400, detail=str(error))
     if not created:
         raise HTTPException(status_code=409, detail="This login is already taken")
+    log_register(data.username.strip().lower())
     return {"detail": "Registered, now log in"}
 
 
@@ -246,6 +257,38 @@ def exchange_wallets(data: ExchangeRequest, user: dict = Depends(current_user)):
 
 
 
+
+# ---------------------- переводы ----------------
+
+@app.get("/transfer/plan")
+def transfer_plan(code: str, amount: float, user: dict = Depends(current_user)):
+    code = code.upper()
+    _, rates = load_saved_rates()
+    check_codes(rates, code)
+    amount = check_amount(amount)
+    return plan_transfer(user, code, amount, rates)
+
+
+@app.post("/transfer")
+def make_transfer(data: TransferRequest, user: dict = Depends(current_user)):
+    code = data.code.upper()
+    from_code = data.from_code.upper() if data.from_code else None
+    _, rates = load_saved_rates()
+    check_codes(rates, code)
+    if from_code:
+        check_codes(rates, from_code)
+    amount = check_amount(data.amount)
+    try:
+        exchange = transfer_money(user, data.login, code, amount, rates, data.use_exchange, from_code)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    if exchange is None:
+        return {"detail": "Done", "exchanged": None}
+    return {
+        "detail": "Done",
+        "exchanged": {"from": exchange["from_code"], "amount": exchange["from_amount"], "received": exchange["received"]},
+    }
+
 # ----------------------- корзина --------------------------------------
 
 
@@ -284,6 +327,8 @@ def create_my_cart(data: CartRequest, user: dict = Depends(current_user)):
         name = item.name.strip()
         if not name:
             raise HTTPException(status_code=400, detail="Item name must not be empty")
+        if not 1 <= item.quantity <= 10000:
+            raise HTTPException(status_code=400, detail="Quantity must be from 1 to 10000")
         currency = item.currency.upper()
         check_codes(rates, currency)
         items.append({
@@ -291,6 +336,7 @@ def create_my_cart(data: CartRequest, user: dict = Depends(current_user)):
             "marketplace": known[item.marketplace_id],
             "name": name,
             "amount": check_amount(item.amount),
+            "quantity": item.quantity,
             "currency": currency,
         })
 
@@ -304,15 +350,12 @@ def create_my_cart(data: CartRequest, user: dict = Depends(current_user)):
         "left": left,
     }
 
-
 @app.get("/carts")
 def get_my_carts(user: dict = Depends(current_user)):
     return [
         {"id": cart_id, "target": target, "total": float(cart_total)}
         for cart_id, target, cart_total in load_carts(user)
     ]
-
-
 @app.get("/carts/{cart_id}")
 def get_my_cart(cart_id: int, user: dict = Depends(current_user)):
     result = load_cart(user, cart_id)
@@ -326,10 +369,11 @@ def get_my_cart(cart_id: int, user: dict = Depends(current_user)):
         "total": float(cart_total),
         "items": [
             {"name": name, "marketplace": market, "currency": currency,
-             "amount": float(amount), "converted": float(converted)}
-            for name, market, currency, amount, converted in items
+             "amount": float(amount), "quantity": quantity, "converted": float(converted)}
+            for name, market, currency, amount, quantity, converted in items
         ],
     }
+
 
 
 # ---------- свои операции ----------
@@ -353,10 +397,11 @@ def get_all_operations_view(user: dict = Depends(current_user)):
 
 
 @app.get("/admin/audit")
-def get_audit_view(user: dict = Depends(current_user)):
+def get_audit_view(limit: int = 50, user: dict = Depends(current_user)):
+    limit = min(max(limit, 1), 100000)
     return [
-        {"time": str(created)[:19], "login": login or "-", "action": action, "table": table}
-        for created, login, action, table in load_audit_log(user)
+        {"time": str(created)[:19], "login": login or "-", "action": action, "table": table, "details": details or ""}
+        for created, login, action, table, details in load_audit_log(user, limit)
     ]
 
 
@@ -389,33 +434,36 @@ def get_top_currencies_view(user: dict = Depends(current_user)):
 
 
 
-# ---------- переводы ----------
-
-@app.get("/transfer/plan")
-def transfer_plan(code: str, amount: float, user: dict = Depends(current_user)):
-    code = code.upper()
-    _, rates = load_saved_rates()
-    check_codes(rates, code)
-    amount = check_amount(amount)
-    return plan_transfer(user, code, amount, rates)
 
 
-@app.post("/transfer")
-def make_transfer(data: TransferRequest, user: dict = Depends(current_user)):
-    code = data.code.upper()
-    from_code = data.from_code.upper() if data.from_code else None
-    _, rates = load_saved_rates()
-    check_codes(rates, code)
-    if from_code:
-        check_codes(rates, from_code)
-    amount = check_amount(data.amount)
+# ---------- админ: пользователи, блокировка, балансы ----------
+
+@app.get("/admin/users")
+def get_users_view(user: dict = Depends(current_user)):
+    return load_users(user)
+
+
+@app.post("/admin/users/{target_id}/block")
+def block_user(target_id: int, data: BlockRequest, user: dict = Depends(current_user)):
     try:
-        exchange = transfer_money(user, data.login, code, amount, rates, data.use_exchange, from_code)
+        change_block(user, target_id, data.blocked)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-    if exchange is None:
-        return {"detail": "Done", "exchanged": None}
-    return {
-        "detail": "Done",
-        "exchanged": {"from": exchange["from_code"], "amount": exchange["from_amount"], "received": exchange["received"]},
-    }
+    if data.blocked:  # сразу сбрасываем активные сессии заблокированного
+        for token in [t for t, s in SESSIONS.items() if s["id"] == target_id]:
+            del SESSIONS[token]
+    return {"detail": "Blocked" if data.blocked else "Unblocked"}
+
+
+@app.post("/admin/users/{target_id}/balance")
+def set_user_balance(target_id: int, data: BalanceRequest, user: dict = Depends(current_user)):
+    code = data.code.upper()
+    _, rates = load_saved_rates()
+    check_codes(rates, code)
+    if not 0 <= data.amount < 1e12:
+        raise HTTPException(status_code=400, detail="Amount must be between 0 and 1e12")
+    change_balance(user, target_id, code, round(data.amount, 2))
+    return {"detail": "Balance set"}
+
+
+

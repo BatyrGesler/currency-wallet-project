@@ -4,31 +4,16 @@
   <meta charset="UTF-8">
   <title>Pocket FX</title>
   <style>
-    :root {
-      --bg: #f2f4f6;
-      --surface: #ffffff;
-      --ink: #14212b;
-      --muted: #556674;
-      --line: #d6dde3;
-      --accent: #0b6e4f;
-      --accent-ink: #ffffff;
-      --danger: #b3261e;
-      --danger-bg: #fdecea;
+    :root, :root[data-theme="light"] {
+      --bg: #f2f4f6; --surface: #ffffff; --ink: #14212b; --muted: #556674; --line: #d6dde3;
+      --accent: #0b6e4f; --accent-ink: #ffffff; --danger: #b3261e; --danger-bg: #fdecea; --ok: #0b6e4f;
       --radius: 6px;
-      color-scheme: light dark;
+      color-scheme: light;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #10171d;
-        --surface: #18222b;
-        --ink: #e8eef2;
-        --muted: #9aabb8;
-        --line: #2b3947;
-        --accent: #4cc38a;
-        --accent-ink: #06261a;
-        --danger: #ff9a92;
-        --danger-bg: #3a1f1d;
-      }
+    :root[data-theme="dark"] {
+      --bg: #10171d; --surface: #18222b; --ink: #e8eef2; --muted: #9aabb8; --line: #2b3947;
+      --accent: #4cc38a; --accent-ink: #06261a; --danger: #ff9a92; --danger-bg: #3a1f1d; --ok: #4cc38a;
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -52,6 +37,13 @@
     .brand { font-size: 1rem; font-weight: 650; }
     .session { font-size: .85rem; color: var(--muted); }
     .session strong { color: var(--ink); font-weight: 600; }
+    .top > .brand { margin-right: auto; order: 0; }
+    .theme-btn { order: 1; width: 2.25rem; height: 2.25rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .theme-btn img { display: block; }
+    button.theme-btn { border: 0; background: transparent; }
+    .site-link { text-align: center; margin: .6rem 0 0; font-size: .85rem; }
+    .site-link a { color: var(--accent); }
+    .top > .session { order: 2; }
 
     .panel {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -101,8 +93,9 @@
 </head>
 <body>
   <div class="top">
-    <span class="brand">Pocket FX</span>
+    <span class="brand"><img src="icons/icon16.png" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:6px">Pocket FX</span>
     <span id="session" class="session"></span>
+    <button id="theme-btn" class="secondary theme-btn" type="button" aria-label="Сменить тему"><img id="theme-icon" alt="" width="20" height="20"></button>
   </div>
 
   <div id="error" class="error" role="alert" hidden></div>
@@ -182,7 +175,8 @@
         <label>Товар <input id="cart-name"></label>
       </div>
       <div class="controls">
-        <label>Цена <input id="cart-price" inputmode="decimal"></label>
+        <label>Количество <input id="cart-qty" inputmode="numeric" value="1"></label>
+        <label>Цена за штуку <input id="cart-price" inputmode="decimal"></label>
         <label>Валюта <input id="cart-currency"></label>
       </div>
       <button id="add-btn" class="secondary wide" type="button">Добавить позицию</button>
@@ -197,6 +191,7 @@
     </section>
   </div>
 
+  <p class="site-link"><a href="http://127.0.0.1:8000/" target="_blank" rel="noopener">Открыть сайт Pocket FX</a></p>
   <script src="popup.js"></script>
 </body>
 </html>

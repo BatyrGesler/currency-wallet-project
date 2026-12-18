@@ -9,7 +9,7 @@ from app.repositories.carts import save_cart, get_user_carts, get_user_cart, get
 
 
 def exchange_money(user, from_code, to_code, amount, rates):
-    #Обмен между кошельками возвращает, сколько получено в новой валюте
+    #обмен между кошельками возвращает, сколько получено в новой валюте
     cant(user, USE_WALLETS)
     result = round(convert(amount, from_code, to_code, rates), 2)
     exchange(user["id"], from_code, to_code, amount, result, convert(1, from_code, to_code, rates))
@@ -17,10 +17,10 @@ def exchange_money(user, from_code, to_code, amount, rates):
 
 
 def create_cart(user, items, target_code, rates):
-    #Щитает каждую позицию в валюте корзины и итог и сохраняет корзину.
+    #щитает строку каждой позиции цена * количество в валюте корзины и итог
     cant(user, USE_WALLETS)
     ready = [
-        dict(item, converted=round(convert(item["amount"], item["currency"], target_code, rates), 2))
+        dict(item, converted=round(convert(item["amount"] * item["quantity"], item["currency"], target_code, rates), 2))
         for item in items
     ]
     cart_total = round(total([item["converted"] for item in ready]), 2)
@@ -35,7 +35,7 @@ def load_carts(user):
 
 
 def load_cart(user, cart_id):
-    # Возвращает (шапка, позиции) или None, если корзины нет или она чужая
+    #возращает шапка, позиции или ноне, если корзины нет или она чужая
     cant(user, USE_WALLETS)
     header = get_user_cart(cart_id, user["id"])
     if header is None:
@@ -50,13 +50,14 @@ def check_budget(user, cart_total, target_code, rates):
 
 
 def parse_cart_text(text, rates, marketplaces):
-    #просит нейронку разобрать текст в позиции и проверяет каждую.
-    # marketplaces: [(id, название, валюта)]
+    #просит нейронку разобрать текст в позиции и проверяет каждую
+    #marketplaces: [(id, название, валюта)]
     by_name = {name.lower(): (market_id, name) for market_id, name, _ in marketplaces}
     prompt = (
         "Turn the user's shopping list into JSON. Answer only with a JSON object "
-        '{"items": [{"name": string, "amount": number, "currency": string, "marketplace": string}]}. '
-        "amount is the price of one item, a number. "
+        '{"items": [{"name": string, "amount": number, "currency": string, "marketplace": string, "quantity": integer}]}. '
+        "amount is the price of ONE item, a number. "
+        "quantity is how many pieces are wanted, an integer, 1 if not stated. "
         "Keep item names in the language the user wrote them, but write brand and product names "
         "in their original spelling (for example, 'логитеч' becomes 'Logitech', 'айфон' becomes 'iPhone'). "
         "Write item names in the dictionary form (nominative singular, e.g. 'мышка', not 'мышку'). "
@@ -66,7 +67,7 @@ def parse_cart_text(text, rates, marketplaces):
     )
     answer = ask_ai(prompt, text)
     try:
-        data = json.loads(answer)["items"]  # разбор ответа
+        data = json.loads(answer)["items"]
         if not isinstance(data, list):
             raise TypeError
     except (json.JSONDecodeError, KeyError, TypeError):
@@ -79,14 +80,16 @@ def parse_cart_text(text, rates, marketplaces):
             amount = float(row["amount"])
             currency = str(row["currency"]).strip().upper()
             market = by_name[str(row["marketplace"]).strip().lower()]
+            quantity = int(row.get("quantity") or 1)
         except (KeyError, TypeError, ValueError):
             skipped.append(str(row))
             continue
-        if not name or not math.isfinite(amount) or amount <= 0 or currency not in rates:
+        if (not name or not math.isfinite(amount) or amount <= 0
+                or currency not in rates or not 1 <= quantity <= 10000):
             skipped.append(name or str(row))
             continue
         items.append({"marketplace_id": market[0], "marketplace": market[1], "name": name,
-                      "amount": round(amount, 2), "currency": currency})
+                      "amount": round(amount, 2), "quantity": quantity, "currency": currency})
     return items, skipped
 
 

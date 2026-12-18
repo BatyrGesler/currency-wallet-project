@@ -2,8 +2,7 @@ import psycopg2
 
 from app.db.connection import fetch_all, get_connection
 from app.exceptions import DatabaseError
-from app.repositories.wallets import ADD_AUDIT
-
+from app.repositories.users import write_audit
 
 
 def get_spending_by_marketplace():
@@ -12,10 +11,9 @@ def get_spending_by_marketplace():
         "FROM cart_items i "
         "JOIN marketplaces m ON m.id = i.marketplace_id "
         "JOIN carts c ON c.id = i.cart_id "
-        "GROUP BY m.name, c.target_currency " #разные валюты не смешиваем поэтому группируем по курренцу
+        "GROUP BY m.name, c.target_currency "
         "ORDER BY m.name, spent DESC"
     )
-
 
 
 def get_marketplaces():
@@ -36,17 +34,17 @@ def save_cart(user_id, target_code, cart_total, items):
                 for item in items:
                     cur.execute(
                         "INSERT INTO cart_items "
-                        "(cart_id, marketplace_id, name, amount, currency_code, converted) "
-                        "VALUES (%s, %s, %s, %s, %s, %s)",
+                        "(cart_id, marketplace_id, name, amount, currency_code, converted, quantity) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
                         (cart_id, item["marketplace_id"], item["name"], item["amount"],
-                         item["currency"], item["converted"]),
+                         item["currency"], item["converted"], item.get("quantity", 1)),
                     )
-                cur.execute(ADD_AUDIT, (user_id, "save_cart", "carts"))
+                write_audit(cur, user_id, "save_cart", "carts",
+                            f"{target_code} {cart_total}, items: {len(items)}")
     except psycopg2.Error as error:
         raise DatabaseError(f"Cannot save cart: {error}")
     finally:
         conn.close()
-
 
 
 def get_user_carts(user_id):
@@ -66,7 +64,7 @@ def get_user_cart(cart_id, user_id):
 
 def get_cart_items(cart_id, user_id):
     return fetch_all(
-        "SELECT i.name, m.name, i.currency_code, i.amount, i.converted "
+        "SELECT i.name, m.name, i.currency_code, i.amount, i.quantity, i.converted "
         "FROM cart_items i "
         "JOIN marketplaces m ON m.id = i.marketplace_id "
         "JOIN carts c ON c.id = i.cart_id "
